@@ -11,6 +11,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -23,18 +24,21 @@ import (
 const defaultAddr = "127.0.0.1:8091"
 
 func main() {
-	if err := run(context.Background()); err != nil {
+	if err := run(context.Background(), os.Args[1:]); err != nil {
 		fmt.Fprintf(os.Stderr, "ard-search: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context) error {
-	addrFlag := flag.String("addr", defaultAddr, "HTTP listen address (honors PORT env var)")
-	mockLLM := flag.Bool("mock-llm", false, "Force deterministic offline mock LLM even if GEMINI_API_KEY is set")
-	modelName := flag.String("model", demo.DefaultGeminiModel, "Gemini model name when API key is configured")
-	allowOrigins := flag.String("allow-origin", "", "Additional comma-separated CORS origins for marketing site embedding")
-	flag.Parse()
+func run(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("ard-search", flag.ContinueOnError)
+	addrFlag := fs.String("addr", defaultAddr, "HTTP listen address (honors PORT env var)")
+	mockLLM := fs.Bool("mock-llm", false, "Force deterministic offline mock LLM even if GEMINI_API_KEY is set")
+	modelName := fs.String("model", demo.DefaultGeminiModel, "Gemini model name when API key is configured")
+	allowOrigins := fs.String("allow-origin", "", "Additional comma-separated CORS origins for marketing site embedding")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -57,12 +61,16 @@ func run(ctx context.Context) error {
 	}
 
 	addr := demo.ResolveListenAddr(*addrFlag, defaultAddr)
-	srv := demo.NewHTTPServer(addr, handler)
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", addr)
+	if err != nil {
+		return err
+	}
+	srv := demo.NewHTTPServer(ln.Addr().String(), handler)
 
 	errCh := make(chan error, 1)
 	go func() {
-		fmt.Printf("ARD Search Studio listening on http://%s (llm=%s, domains=3, peer_registry=1)\n", displayAddr(addr), ag.mode)
-		errCh <- srv.ListenAndServe()
+		fmt.Printf("ARD Search Studio listening on http://%s (llm=%s, domains=3, peer_registry=1)\n", displayAddr(ln.Addr().String()), ag.mode)
+		errCh <- srv.Serve(ln)
 	}()
 
 	select {
