@@ -737,10 +737,10 @@ func (s *ARDSearchStudio) buildPrivateCorpus(now time.Time) []ard.IndexedEntry {
 		Tags:                  []string{"coffee", "espresso", "internal", "erp", "mcp"},
 		RepresentativeQueries: []string{"internal coffee pantry reorder", "approved coffee vendor ERP"},
 		Extensions: map[string]any{
-			"ent:vendorTier":             "tier-1",
-			"ent:unitPriceMinor":         int64(1500),
-			"esg:soc2":                   true,
-			"buyrail:publisherVerified":  true,
+			"ent:vendorTier":               "tier-1",
+			"ent:unitPriceMinor":           int64(1500),
+			"esg:soc2":                     true,
+			"buyrail:publisherVerified":    true,
 			"buyrail:verifiedAttestations": []string{"SOC2-Type2", "Internal-Approved"},
 		},
 	}
