@@ -47,17 +47,22 @@ func run(ctx context.Context, args []string) (int, error) {
 		return 1, err
 	}
 
+	var subArgs []string
+	if len(args) > 1 {
+		subArgs = args[1:]
+	}
+
 	switch args[0] {
 	case "version":
-		return runVersion(ctx, root, args[1:])
+		return runVersion(ctx, root, subArgs)
 	case "changelog":
-		return runChangelog(ctx, root, args[1:])
+		return runChangelog(ctx, root, subArgs)
 	case "tag":
-		return runTag(ctx, root, args[1:])
+		return runTag(ctx, root, subArgs)
 	case "check":
-		return runCheck(ctx, root, args[1:])
+		return runCheck(ctx, root, subArgs)
 	case "release":
-		return runRelease(ctx, root, args[1:])
+		return runRelease(ctx, root, subArgs)
 	default:
 		printRootUsage()
 		return 2, fmt.Errorf("unknown command %q", args[0])
