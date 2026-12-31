@@ -9,13 +9,13 @@ Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discover
 Requires **Go 1.27+**:
 
 ```sh
-go get ard.abcubed3.dev@v0.1.0
+go get ard.abcubed3.dev@v0.2.0
 ```
 
 CLI:
 
 ```sh
-go install ard.abcubed3.dev/cmd/ard@v0.1.0
+go install ard.abcubed3.dev/cmd/ard@v0.2.0
 ```
 
 ## Go SDK Quickstart

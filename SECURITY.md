@@ -2,11 +2,11 @@
 
 ## Supported Versions
 
-Security fixes are backported to the active `v0.1.x` line.
+Security fixes are backported to the active `v0.2.x` line.
 
 | Module | Import Path | Supported Series | Status |
 | --- | --- | --- | --- |
-| `ard` | `ard.abcubed3.dev` | `v0.1.x` | :white_check_mark: |
+| `ard` | `ard.abcubed3.dev` | `v0.2.x` | :white_check_mark: |
 
 ## Security Boundaries
 

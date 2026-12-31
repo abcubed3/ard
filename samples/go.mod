@@ -3,7 +3,7 @@ module github.com/abcubed3/ard/samples
 go 1.27
 
 require (
-	ard.abcubed3.dev v0.1.0
+	ard.abcubed3.dev v0.2.0
 	google.golang.org/adk/v2 v2.11.0
 	google.golang.org/genai v1.85.0
 )

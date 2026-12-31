@@ -15,8 +15,8 @@ Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discover
 ## Install
 
 ```bash
-go get ard.abcubed3.dev@v0.1.0
-go install ard.abcubed3.dev/cmd/ard@v0.1.0
+go get ard.abcubed3.dev@v0.2.0
+go install ard.abcubed3.dev/cmd/ard@v0.2.0
 ```
 
 Prebuilt cross-platform `ard` CLI archives (`linux`, `darwin`, `windows` for `amd64`/`arm64`) and `checksums.txt` are also published on [GitHub Releases](https://github.com/abcubed3/ard/releases).

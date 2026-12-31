@@ -1,6 +1,6 @@
 const moduleOptions = {
   sdk: {
-    command: "go get ard.abcubed3.dev@v0.1.0",
+    command: "go get ard.abcubed3.dev@v0.2.0",
     description: "ARD v1.0 manifest types, RFC 8785 JCS, ES256 did:web verification, crawler, hybrid RRF registry, federation, and enterprise policy.",
     detail: "ARD v1.0 · Zero dependencies",
     packageURL: "https://pkg.go.dev/ard.abcubed3.dev",
@@ -8,7 +8,7 @@ const moduleOptions = {
     sourceLabel: "ARD source",
   },
   cli: {
-    command: "go install ard.abcubed3.dev/cmd/ard@v0.1.0",
+    command: "go install ard.abcubed3.dev/cmd/ard@v0.2.0",
     description: "Zero-dependency command-line tool to validate manifests, score domain preflight readiness, crawl catalogs, and search registries.",
     detail: "ARD v1.0 · validate · preflight · crawl · search",
     packageURL: "https://pkg.go.dev/ard.abcubed3.dev/cmd/ard",
