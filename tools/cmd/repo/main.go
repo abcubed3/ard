@@ -37,7 +37,8 @@ func mainExit() int {
 }
 
 func run(ctx context.Context, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	group, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(group) {
 		printRootUsage()
 		return 0, nil
 	}
@@ -47,20 +48,20 @@ func run(ctx context.Context, args []string) (int, error) {
 		return 1, err
 	}
 
-	switch args[0] {
+	switch group {
 	case "version":
-		return runVersion(ctx, root, args[1:])
+		return runVersion(ctx, root, rest)
 	case "changelog":
-		return runChangelog(ctx, root, args[1:])
+		return runChangelog(ctx, root, rest)
 	case "tag":
-		return runTag(ctx, root, args[1:])
+		return runTag(ctx, root, rest)
 	case "check":
-		return runCheck(ctx, root, args[1:])
+		return runCheck(ctx, root, rest)
 	case "release":
-		return runRelease(ctx, root, args[1:])
+		return runRelease(ctx, root, rest)
 	default:
 		printRootUsage()
-		return 2, fmt.Errorf("unknown command %q", args[0])
+		return 2, fmt.Errorf("unknown command %q", group)
 	}
 }
 
@@ -78,7 +79,8 @@ Run "<group> --help" for group commands and flags.`)
 }
 
 func runVersion(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	sub, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(sub) {
 		fmt.Println("Usage: repo version <show|next|sync> [flags] [v0.x.y]")
 		return 0, nil
 	}
@@ -86,14 +88,14 @@ func runVersion(ctx context.Context, root string, args []string) (int, error) {
 	if err != nil {
 		return 1, err
 	}
-	switch args[0] {
+	switch sub {
 	case "show":
 		return 0, version.Show(ctx, root, vcs, os.Stdout)
 	case "next":
 		fs := flag.NewFlagSet("version next", flag.ContinueOnError)
 		bump := fs.String("bump", "auto", "Semver bump: auto|patch|minor|major")
 		from := fs.String("from", "", "Optional starting revision/tag")
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		nextVer, _, _, err := version.Next(ctx, root, vcs, *bump, *from)
@@ -104,7 +106,7 @@ func runVersion(ctx context.Context, root string, args []string) (int, error) {
 		return 0, nil
 	case "sync":
 		fs := flag.NewFlagSet("version sync", flag.ContinueOnError)
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		ver, err := version.ResolveExisting(ctx, root, vcs, fs.Arg(0))
@@ -113,24 +115,25 @@ func runVersion(ctx context.Context, root string, args []string) (int, error) {
 		}
 		return 0, version.Sync(root, ver)
 	default:
-		return 2, fmt.Errorf("unknown version subcommand %q", args[0])
+		return 2, fmt.Errorf("unknown version subcommand %q", sub)
 	}
 }
 
 func runChangelog(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	sub, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(sub) {
 		fmt.Println("Usage: repo changelog add [--bump auto|patch|minor|major] [--auto] [--from <ref>] [--dry-run] [v0.x.y]")
 		return 0, nil
 	}
-	if args[0] != "add" {
-		return 2, fmt.Errorf("unknown changelog subcommand %q", args[0])
+	if sub != "add" {
+		return 2, fmt.Errorf("unknown changelog subcommand %q", sub)
 	}
 	fs := flag.NewFlagSet("changelog add", flag.ContinueOnError)
 	from := fs.String("from", "", "Optional starting revision/tag")
 	bump := fs.String("bump", "", "Semver bump: auto|patch|minor|major")
 	auto := fs.Bool("auto", false, "Auto-infer version without prompting")
 	dryRun := fs.Bool("dry-run", false, "Preview generated section without modifying CHANGELOG.md")
-	if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+	if err := fs.Parse(reorderFlags(rest)); err != nil {
 		return 2, err
 	}
 	vcs, err := repoctx.DetectVCS(root)
@@ -153,11 +156,12 @@ func runChangelog(ctx context.Context, root string, args []string) (int, error) 
 }
 
 func runTag(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	sub, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(sub) {
 		fmt.Println("Usage: repo tag <list|add> [flags] [v0.x.y]")
 		return 0, nil
 	}
-	switch args[0] {
+	switch sub {
 	case "list":
 		return 0, release.TagList(ctx, root)
 	case "add":
@@ -166,24 +170,25 @@ func runTag(ctx context.Context, root string, args []string) (int, error) {
 		rev := fs.String("rev", "", "Optional revision/revset to tag")
 		push := fs.Bool("push", false, "Push created tag(s) to remote")
 		auto := fs.Bool("auto", false, "Accept default version without prompting")
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		return 0, release.TagAdd(ctx, root, *mod, fs.Arg(0), *rev, *push, *auto)
 	default:
-		return 2, fmt.Errorf("unknown tag subcommand %q", args[0])
+		return 2, fmt.Errorf("unknown tag subcommand %q", sub)
 	}
 }
 
 func runCheck(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	sub, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(sub) {
 		fmt.Println("Usage: repo check <changelog|standalone|gorelease|fuzz> [flags]")
 		return 0, nil
 	}
-	switch args[0] {
+	switch sub {
 	case "changelog":
 		fs := flag.NewFlagSet("check changelog", flag.ContinueOnError)
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		vcs, err := repoctx.DetectVCS(root)
@@ -204,7 +209,7 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 		writeProxy := fs.String("write-proxy-dir", "", "Write local GOPROXY archive and exit")
 		ver := fs.String("version", "", "Module version override")
 		checkDocs := fs.Bool("check-docs", false, "Run only README and GoDoc checks")
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		return 0, check.RunStandalone(ctx, root, check.StandaloneOptions{
@@ -214,7 +219,7 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 		})
 	case "gorelease":
 		fs := flag.NewFlagSet("check gorelease", flag.ContinueOnError)
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		return 0, check.RunGorelease(ctx, root, check.GoreleaseOptions{
@@ -224,7 +229,7 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 		fs := flag.NewFlagSet("check fuzz", flag.ContinueOnError)
 		fuzzTime := fs.String("fuzztime", "15s", "Duration or iteration budget passed to go test -fuzztime")
 		listOnly := fs.Bool("list", false, "List discovered fuzz targets and exit")
-		if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+		if err := fs.Parse(reorderFlags(rest)); err != nil {
 			return 2, err
 		}
 		return 0, check.RunFuzz(ctx, root, check.FuzzOptions{
@@ -232,16 +237,16 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 			ListOnly: *listOnly,
 		})
 	default:
-		return 2, fmt.Errorf("unknown check subcommand %q", args[0])
+		return 2, fmt.Errorf("unknown check subcommand %q", sub)
 	}
 }
 
 func runRelease(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	sub, rest, ok := splitSubcommand(args)
+	if !ok || isHelp(sub) {
 		fmt.Println("Usage: repo release <prepare|preflight|prepare-pr|publish|smoke|notes|github-release> [flags] [v0.x.y]")
 		return 0, nil
 	}
-	sub := args[0]
 	fs := flag.NewFlagSet("release "+sub, flag.ContinueOnError)
 	bump := fs.String("bump", "", "Semver bump for prepare: auto|patch|minor|major")
 	auto := fs.Bool("auto", false, "Auto-infer/accept target version without prompting")
@@ -259,7 +264,7 @@ func runRelease(ctx context.Context, root string, args []string) (int, error) {
 	skipPreflight := fs.Bool("skip-preflight", false, "Skip standalone and gorelease preflight checks")
 	skipSmoke := fs.Bool("skip-smoke", false, "Skip external proxy smoke test")
 
-	if err := fs.Parse(reorderFlags(args[1:])); err != nil {
+	if err := fs.Parse(reorderFlags(rest)); err != nil {
 		return 2, err
 	}
 	opts := release.Options{
@@ -346,4 +351,11 @@ func isBoolFlagName(flagArg string) bool {
 
 func isHelp(s string) bool {
 	return s == "-h" || s == "--help" || s == "help"
+}
+
+func splitSubcommand(args []string) (sub string, rest []string, ok bool) {
+	if len(args) == 0 {
+		return "", nil, false
+	}
+	return args[0], args[1:], true
 }
