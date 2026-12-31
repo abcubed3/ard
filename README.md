@@ -22,7 +22,9 @@ go install ard.abcubed3.dev/cmd/ard@v0.1.0
 ## Common Tasks
 
 ```bash
+task hooks:install     # Configure Git to use .githooks/pre-commit (run once per clone)
 task test              # Run race tests across ./ard and ./tools
+task check:ci          # Run all verification checks enforced in CI
 task sample:ard        # Run ARD Search Studio sample (http://127.0.0.1:8091)
 task site:wasm         # Build site/ard/demo/ard-search.wasm and sync demo assets
 task check:samples     # Run sample race tests, lint, and web security tests
@@ -31,7 +33,7 @@ task check:gorelease   # Check API compatibility with gorelease
 task check:fuzz        # Run discovered Go fuzz targets
 ```
 
-See [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
+See [AGENTS.md](./AGENTS.md) for local hook setup, CI-pinned tool versions, and verification workflows, [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
 
 ## License
 

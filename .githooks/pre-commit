@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "${ROOT_DIR}"
+
+GOLANGCI_LINT_INSTALL="go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0"
+
+staged_files=()
+while IFS= read -r -d '' file; do
+  staged_files+=("${file}")
+done < <(git diff --cached --name-only -z)
+
+if [[ ${#staged_files[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+staged_go_files=()
+staged_site_js_files=()
+lint_ard=0
+lint_tools=0
+lint_samples=0
+check_demo_a11y=0
+check_changelog=0
+
+for file in "${staged_files[@]}"; do
+  case "${file}" in
+    *.go)
+      if [[ -f "${file}" ]]; then
+        staged_go_files+=("${file}")
+      fi
+      ;;
+  esac
+
+  case "${file}" in
+    ard/*.go|ard/go.mod|ard/go.sum)
+      lint_ard=1
+      ;;
+    tools/*.go|tools/go.mod|tools/go.sum)
+      lint_tools=1
+      ;;
+    samples/*.go|samples/go.mod|samples/go.sum)
+      lint_samples=1
+      ;;
+    .golangci.yml)
+      lint_ard=1
+      lint_tools=1
+      lint_samples=1
+      ;;
+  esac
+
+  case "${file}" in
+    samples/shared/demo-a11y.css|\
+    samples/ard-search/web/demo-a11y.css|\
+    samples/ard-search/web/styles.css|\
+    samples/ard-search/web/app.js|\
+    site/ard/demo/demo-a11y.css|\
+    site/ard/demo/styles.css|\
+    site/ard/demo/app.js|\
+    scripts/check-demo-a11y-sync.sh)
+      check_demo_a11y=1
+      ;;
+  esac
+
+  case "${file}" in
+    site/*.js)
+      if [[ -f "${file}" ]]; then
+        staged_site_js_files+=("${file}")
+      fi
+      ;;
+  esac
+
+  if [[ "${file}" == "CHANGELOG.md" ]]; then
+    check_changelog=1
+  fi
+done
+
+if [[ ${#staged_go_files[@]} -gt 0 ]]; then
+  echo "=== pre-commit: gofmt ==="
+  unformatted="$(gofmt -l "${staged_go_files[@]}")"
+  if [[ -n "${unformatted}" ]]; then
+    echo "ERROR: unformatted Go files detected:" >&2
+    while IFS= read -r unformatted_file; do
+      printf '  %s\n' "${unformatted_file}" >&2
+    done <<< "${unformatted}"
+    echo "Fix with: gofmt -w ${unformatted//$'\n'/ }" >&2
+    exit 1
+  fi
+fi
+
+if [[ "${lint_ard}" -eq 1 || "${lint_tools}" -eq 1 || "${lint_samples}" -eq 1 ]]; then
+  if ! command -v golangci-lint >/dev/null 2>&1; then
+    echo "ERROR: golangci-lint is not installed. Install the CI-pinned version with:" >&2
+    echo "  ${GOLANGCI_LINT_INSTALL}" >&2
+    exit 1
+  fi
+
+  if [[ "${lint_ard}" -eq 1 ]]; then
+    echo "=== pre-commit: golangci-lint (./ard) ==="
+    (cd "${ROOT_DIR}/ard" && golangci-lint run -c "${ROOT_DIR}/.golangci.yml" ./...)
+  fi
+
+  if [[ "${lint_tools}" -eq 1 ]]; then
+    echo "=== pre-commit: golangci-lint (./tools) ==="
+    (cd "${ROOT_DIR}/tools" && golangci-lint run -c "${ROOT_DIR}/.golangci.yml" ./...)
+  fi
+
+  if [[ "${lint_samples}" -eq 1 ]]; then
+    echo "=== pre-commit: golangci-lint (./samples) ==="
+    (cd "${ROOT_DIR}/samples" && GOWORK=off golangci-lint run -c "${ROOT_DIR}/.golangci.yml" ./...)
+  fi
+fi
+
+if [[ "${check_demo_a11y}" -eq 1 ]]; then
+  echo "=== pre-commit: check-demo-a11y-sync ==="
+  ./scripts/check-demo-a11y-sync.sh
+fi
+
+if [[ ${#staged_site_js_files[@]} -gt 0 ]]; then
+  echo "=== pre-commit: node --check (site JS) ==="
+  if ! command -v node >/dev/null 2>&1; then
+    echo "ERROR: node is not installed. Install Node.js 24 to match CI." >&2
+    exit 1
+  fi
+  for js_file in "${staged_site_js_files[@]}"; do
+    node --check "${js_file}"
+  done
+fi
+
+if [[ "${check_changelog}" -eq 1 ]]; then
+  echo "=== pre-commit: check changelog ==="
+  go run ./tools/cmd/repo check changelog
+fi
