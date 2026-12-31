@@ -188,9 +188,9 @@ tasks:
       - (cd samples && GOWORK=off go run ./ard-search)
 
   check:samples:
-    desc: Run race tests, golangci-lint, and web security tests across standalone samples/
+    desc: Run race tests, golangci-lint, govulncheck, and web security tests across standalone samples/
     cmds:
-      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
+      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./... && GOWORK=off govulncheck ./...)
       - node --test samples/web_security_test.mjs
 
   site:wasm:
