@@ -140,12 +140,18 @@ func newSearchAgent(ctx context.Context, studio *ARDSearchStudio, modelName stri
 	return &searchAgent{studio: studio, runner: r, mode: mode}, nil
 }
 
+// ardSearchMockLLM is a deterministic offline model.LLM that drives the ADK
+// runner and functiontool loop when no Gemini API key is configured.
 type ardSearchMockLLM struct{}
 
+// Name returns the model identifier reported to ADK.
 func (m *ardSearchMockLLM) Name() string { return "ard-search-mock" }
 
+// Capabilities returns the empty capability set for the offline mock model.
 func (m *ardSearchMockLLM) Capabilities() model.Capabilities { return model.Capabilities{} }
 
+// GenerateContent dispatches deterministic tool calls and markdown summaries
+// matching the user's ARD demo prompt.
 func (m *ardSearchMockLLM) GenerateContent(_ context.Context, req *model.LLMRequest, _ bool) iter.Seq2[*model.LLMResponse, error] {
 	return func(yield func(*model.LLMResponse, error) bool) {
 		turn := demo.ExtractTurnInfo(req)

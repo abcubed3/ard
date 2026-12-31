@@ -204,3 +204,75 @@ func TestRegistrySearchExploreAndListAgents(t *testing.T) {
 		t.Fatalf("unexpected filtered ListAgents: %+v err=%v", listFiltered, rErr)
 	}
 }
+
+func TestRegistryErrorAndPageTokens(t *testing.T) {
+	err := newRegistryError("INVALID_ARGUMENT", "bad input")
+	if got := err.Error(); got != "INVALID_ARGUMENT: bad input" {
+		t.Fatalf("RegistryError.Error() = %q", got)
+	}
+
+	if off, ok := decodePageToken(""); !ok || off != 0 {
+		t.Fatalf("empty token = (%d, %v), want (0, true)", off, ok)
+	}
+	tok := encodePageToken(25)
+	if off, ok := decodePageToken(tok); !ok || off != 25 {
+		t.Fatalf("round-trip token = (%d, %v), want (25, true)", off, ok)
+	}
+	for _, bad := range []string{"!!!", "bm9wcmVmaXg", "b2ZmOi0x", "b2ZmOmFiYw"} {
+		if _, ok := decodePageToken(bad); ok {
+			t.Errorf("decodePageToken(%q) expected ok=false", bad)
+		}
+	}
+
+	// Multi-page Search and ListAgents pagination + invalid PageToken error.
+	var corpus []IndexedEntry
+	for i := range 5 {
+		e := Entry{
+			Identifier:            "urn:air:acme.example:coffee/svc" + string(rune('a'+i)) + ":agent",
+			DisplayName:           "Espresso Service",
+			Type:                  MediaTypeMCPServerCard,
+			URL:                   "https://acme.example/mcp",
+			Version:               "1.0.0",
+			RepresentativeQueries: []string{"espresso coffee"},
+		}
+		corpus = append(corpus, IndexedEntry{Entry: e, Embedding: ComputeLocalEmbedding(EntrySearchText(e))})
+	}
+	rs := &RegistryService{SourceURI: "https://registry.example"}
+
+	p1, rErr := rs.Search(context.Background(), SearchRequest{
+		Query:      QueryModel{Text: "espresso coffee"},
+		Federation: "none",
+		PageSize:   2,
+	}, corpus)
+	if rErr != nil || len(p1.Results) != 2 || p1.PageToken == "" {
+		t.Fatalf("page 1 Search unexpected: len=%d next=%q err=%v", len(p1.Results), p1.PageToken, rErr)
+	}
+	p2, rErr := rs.Search(context.Background(), SearchRequest{
+		Query:      QueryModel{Text: "espresso coffee"},
+		Federation: "none",
+		PageSize:   2,
+		PageToken:  p1.PageToken,
+	}, corpus)
+	if rErr != nil || len(p2.Results) != 2 {
+		t.Fatalf("page 2 Search unexpected: len=%d err=%v", len(p2.Results), rErr)
+	}
+	if _, rErr := rs.Search(context.Background(), SearchRequest{
+		Query:      QueryModel{Text: "espresso"},
+		Federation: "none",
+		PageToken:  "!!!",
+	}, corpus); rErr == nil {
+		t.Fatalf("expected error on invalid Search pageToken")
+	}
+
+	l1, rErr := rs.ListAgents(ListAgentsParams{PageSize: 2}, corpus)
+	if rErr != nil || len(l1.Items) != 2 || l1.PageToken == "" {
+		t.Fatalf("page 1 ListAgents unexpected: len=%d next=%q err=%v", len(l1.Items), l1.PageToken, rErr)
+	}
+	l2, rErr := rs.ListAgents(ListAgentsParams{PageSize: 2, PageToken: l1.PageToken}, corpus)
+	if rErr != nil || len(l2.Items) != 2 {
+		t.Fatalf("page 2 ListAgents unexpected: len=%d err=%v", len(l2.Items), rErr)
+	}
+	if _, rErr := rs.ListAgents(ListAgentsParams{PageToken: "!!!"}, corpus); rErr == nil {
+		t.Fatalf("expected error on invalid ListAgents pageToken")
+	}
+}

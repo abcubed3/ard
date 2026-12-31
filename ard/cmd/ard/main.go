@@ -18,6 +18,7 @@ import (
 	"ard.abcubed3.dev"
 )
 
+// cliDeps injects optional overrides for preflight and crawler commands in tests.
 type cliDeps struct {
 	preflightOpts ard.PreflightOptions
 	crawlerCfg    ard.CrawlerConfig
@@ -27,10 +28,12 @@ func main() {
 	os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr))
 }
 
+// run executes the ard CLI with default production dependencies and returns an exit code.
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return runWithDeps(ctx, args, stdout, stderr, cliDeps{})
 }
 
+// runWithDeps dispatches ard subcommands writing output to stdout/stderr using deps.
 func runWithDeps(ctx context.Context, args []string, stdout, stderr io.Writer, deps cliDeps) int {
 	if len(args) < 1 {
 		usage(stderr)
@@ -122,6 +125,7 @@ func runWithDeps(ctx context.Context, args []string, stdout, stderr io.Writer, d
 	}
 }
 
+// usage writes the top-level ard CLI command summary to w.
 func usage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "ard — Agentic Resource Discovery (ARD v1.0) CLI")
 	_, _ = fmt.Fprintln(w, "Commands:")
@@ -131,6 +135,7 @@ func usage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "  ard search --registry <url> [--federation auto|referrals|none] <query>")
 }
 
+// printJSON encodes v as indented JSON to w.
 func printJSON(w io.Writer, v any) {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
