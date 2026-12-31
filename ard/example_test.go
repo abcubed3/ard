@@ -66,3 +66,22 @@ func ExampleRegistryService_Search() {
 	// Output:
 	// 1 2.0.0
 }
+
+func ExampleDiffEntries() {
+	prev := ard.Entry{
+		Identifier:   "urn:air:veloce.example:commerce/espresso:agent",
+		DisplayName:  "Veloce Espresso",
+		Type:         ard.MediaTypeMCPServerCard,
+		URL:          "https://veloce.example/.well-known/mcp-server-card.json",
+		Version:      "1.0.0",
+		Capabilities: []string{"search"},
+	}
+	next := prev
+	next.Version = "1.1.0"
+	next.Capabilities = []string{"search", "order"}
+
+	eventTypes, changedFields, _, _ := ard.DiffEntries(&prev, &next)
+	fmt.Println(eventTypes, changedFields)
+	// Output:
+	// [version_changed capabilities_changed] [version capabilities]
+}
