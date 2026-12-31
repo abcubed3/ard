@@ -34,7 +34,9 @@ gh attestation verify checksums.txt --repo abcubed3/ard
 ## Common Tasks
 
 ```bash
+task hooks:install     # Configure Git to use .githooks/pre-commit (run once per clone)
 task test              # Run race tests across ./ard and ./tools
+task check:ci          # Run all verification checks enforced in CI
 task sample:ard        # Run ARD Search Studio sample (http://127.0.0.1:8091)
 task site:wasm         # Build site/ard/demo/ard-search.wasm and sync demo assets
 task check:samples     # Run sample race tests, lint, and web security tests
@@ -52,7 +54,7 @@ goreleaser check
 goreleaser release --snapshot --clean
 ```
 
-See [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
+See [AGENTS.md](./AGENTS.md) for local hook setup, CI-pinned tool versions, and verification workflows, [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
 
 ## License
 

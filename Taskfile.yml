@@ -18,6 +18,18 @@ tasks:
     cmds:
       - go test -race ./ard/... ./tools/...
 
+  hooks:install:
+    desc: Configure Git to use repository-managed hooks in .githooks
+    cmds:
+      - |
+        set -euo pipefail
+        git config core.hooksPath .githooks
+        if [ ! -x .githooks/pre-commit ]; then
+          echo "ERROR: .githooks/pre-commit is not executable. Run: chmod +x .githooks/pre-commit" >&2
+          exit 1
+        fi
+        echo "Configured git core.hooksPath=.githooks"
+
   # --- Versioning & Changelog ---
 
   version:show:
@@ -60,9 +72,16 @@ tasks:
   check:fmt:
     desc: Check Go formatting across ./ard, ./tools, and standalone ./samples
     cmds:
-      - (cd ard && golangci-lint fmt --diff -c ../.golangci.yml ./...)
-      - (cd tools && golangci-lint fmt --diff -c ../.golangci.yml ./...)
-      - (cd samples && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./...)
+      - |
+        set -euo pipefail
+        if ! command -v golangci-lint >/dev/null 2>&1; then
+          echo "ERROR: golangci-lint is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0" >&2
+          exit 1
+        fi
+        (cd ard && golangci-lint fmt --diff -c ../.golangci.yml ./...)
+        (cd tools && golangci-lint fmt --diff -c ../.golangci.yml ./...)
+        (cd samples && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./...)
 
   check:changelog:
     desc: Validate CHANGELOG.md structure, ISO dates, target version coverage, and docs links
@@ -79,10 +98,46 @@ tasks:
     cmds:
       - go run ./tools/cmd/repo check standalone{{if .VERSION}} --version "{{.VERSION}}"{{end}}
 
+  check:vuln:
+    desc: Run govulncheck across ./ard and ./tools workspace modules
+    cmds:
+      - |
+        set -euo pipefail
+        if ! command -v govulncheck >/dev/null 2>&1; then
+          echo "ERROR: govulncheck is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install golang.org/x/vuln/cmd/govulncheck@v1.11.0" >&2
+          exit 1
+        fi
+        ROOT_DIR="$PWD"
+        for mod in ./ard ./tools; do
+          echo "=== Scanning $mod with govulncheck ==="
+          (cd "$ROOT_DIR/$mod" && govulncheck ./...)
+        done
+
+  check:site-js:
+    desc: Verify syntax of site JavaScript assets with node --check
+    cmds:
+      - |
+        set -euo pipefail
+        if ! command -v node >/dev/null 2>&1; then
+          echo "ERROR: node is not installed. Install Node.js 24 to match CI." >&2
+          exit 1
+        fi
+        node --check site/ard/script.js
+        node --check site/ard/webmcp.js
+        node --check site/ard/demo/app.js
+
   check:gorelease:
     desc: Run gorelease API compatibility checks on ard.abcubed3.dev
     cmds:
-      - go run ./tools/cmd/repo check gorelease {{.VERSION}}
+      - |
+        set -euo pipefail
+        if ! command -v gorelease >/dev/null 2>&1; then
+          echo "ERROR: gorelease is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001" >&2
+          exit 1
+        fi
+        go run ./tools/cmd/repo check gorelease {{.VERSION}}
 
   check:fuzz:
     desc: 'Discover and run all Go fuzz targets across workspace modules (FUZZTIME=15s)'
@@ -90,6 +145,34 @@ tasks:
       FUZZTIME: '{{.FUZZTIME | default "15s"}}'
     cmds:
       - go run ./tools/cmd/repo check fuzz --fuzztime "{{.FUZZTIME}}"
+
+  check:ci:
+    desc: Run all verification checks enforced by .github/workflows/verify.yml
+    vars:
+      FUZZTIME: '{{.FUZZTIME | default "15s"}}'
+    cmds:
+      - go test -race ./ard/... ./tools/...
+      - task: check:fmt
+      - |
+        set -euo pipefail
+        if ! command -v golangci-lint >/dev/null 2>&1; then
+          echo "ERROR: golangci-lint is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0" >&2
+          exit 1
+        fi
+        (cd ard && golangci-lint run -c ../.golangci.yml ./...)
+        (cd tools && golangci-lint run -c ../.golangci.yml ./...)
+      - task: check:vuln
+      - task: check:docs
+      - task: check:changelog
+      - task: check:demo-a11y
+      - task: check:standalone
+      - task: check:gorelease
+      - task: check:samples
+      - task: check:site-js
+      - task: check:fuzz
+        vars:
+          FUZZTIME: '{{.FUZZTIME}}'
 
   # --- Tagging & Release Pipeline ---
 
@@ -111,18 +194,11 @@ tasks:
       - go run ./tools/cmd/repo tag add --mod "{{.MOD}}"{{if .REV}} --rev "{{.REV}}"{{end}}{{if eq .PUSH "true"}} --push{{end}}{{if eq .AUTO "true"}} --auto{{end}} {{.VERSION}}
 
   release:verify:
-    desc: Run full pre-release verification (tests, fmt, lint, standalone, gorelease, samples, fuzz)
+    desc: Run full pre-release verification matching .github/workflows/verify.yml
     vars:
       FUZZTIME: '{{.FUZZTIME | default "15s"}}'
     cmds:
-      - go test -race ./ard/... ./tools/...
-      - task: check:fmt
-      - (cd ard && golangci-lint run -c ../.golangci.yml ./...)
-      - (cd tools && golangci-lint run -c ../.golangci.yml ./...)
-      - task: check:standalone
-      - task: check:gorelease
-      - task: check:samples
-      - task: check:fuzz
+      - task: check:ci
         vars:
           FUZZTIME: '{{.FUZZTIME}}'
 
@@ -205,7 +281,19 @@ tasks:
   check:samples:
     desc: Run race tests, golangci-lint fmt/run, govulncheck, and web security tests across standalone samples/
     cmds:
-      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./... && GOWORK=off govulncheck ./...)
+      - |
+        set -euo pipefail
+        if ! command -v golangci-lint >/dev/null 2>&1; then
+          echo "ERROR: golangci-lint is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0" >&2
+          exit 1
+        fi
+        if ! command -v govulncheck >/dev/null 2>&1; then
+          echo "ERROR: govulncheck is not installed. Install the CI-pinned version with:" >&2
+          echo "  go install golang.org/x/vuln/cmd/govulncheck@v1.11.0" >&2
+          exit 1
+        fi
+        (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./... && GOWORK=off govulncheck ./...)
       - node --test samples/web_security_test.mjs
 
   site:wasm:
