@@ -10,7 +10,15 @@ From the `site` directory, open <http://localhost:8000/ard/>.
 
 Production host: <https://ard-abcubed3dev.web.app/>
 
-This page describes the zero-dependency ARD v1.0 Go SDK (`ard.abcubed3.dev`) and CLI (`ard.abcubed3.dev/cmd/ard`). The install panel switches between the Go SDK and ARD CLI; the mobile navigation and command copy control use plain JavaScript.
+This page describes the zero-dependency ARD v1.0 Go SDK (`ard.abcubed3.dev`) and CLI (`ard.abcubed3.dev/cmd/ard`). The install panel switches between the Go SDK and ARD CLI; the **Try in 30 Seconds** recipes panel switches across live `Search`, `Preflight`, `Crawl`, `Validate`, and `Go SDK` snippets; and mobile navigation and command copy controls use plain JavaScript.
+
+## Dogfooded ARD v1.0 Catalog
+
+`ard.abcubed3.dev` publishes its own conformant ARD v1.0 discovery files:
+
+- [`/.well-known/ai-catalog.json`](./.well-known/ai-catalog.json) and byte-identical [`/.well-known/ard.json`](./.well-known/ard.json) (canonical RFC 8785 JCS describing the Go SDK, `ard` CLI, and WASM demo).
+- [`/robots.txt`](./robots.txt) with `Agentmap: https://ard.abcubed3.dev/.well-known/ai-catalog.json`.
+- `Link: <https://ard.abcubed3.dev/.well-known/ai-catalog.json>; rel="ai-catalog"` HTTP header on `/` and `<link rel="ai-catalog">` in `index.html`.
 
 ## In-Browser WASM Demo
 
@@ -18,7 +26,7 @@ Run `task site:wasm` (or `./scripts/build-site-wasm.sh`) to build the lean `ard-
 
 ## WebMCP
 
-`webmcp.js` registers 6 ARD tools via `document.modelContext` (falling back to `navigator.modelContext` for early preview builds) when supported by the browser, and no-ops otherwise:
+`webmcp.js` registers 7 ARD tools via `document.modelContext` (falling back to `navigator.modelContext` for early preview builds) when supported by the browser, and no-ops otherwise:
 
 - `ard_get_sdk_overview` — returns SDK version metadata, `go-import`/`go-source` tags, active install target, governance highlights, and doc links.
 - `ard_list_packages` — lists ARD capabilities and source files with optional case-insensitive `query` filtering.
@@ -26,3 +34,4 @@ Run `task site:wasm` (or `./scripts/build-site-wasm.sh`) to build the lean `ard-
 - `ard_select_install_module` — switches the install panel between `sdk` and `cli`.
 - `ard_copy_install_command` — optionally switches to `sdk` or `cli`, scrolls to `#get-started`, and copies the Go install command.
 - `ard_navigate_section` — scrolls smoothly to `top`, `capabilities`, `journey`, `production`, `live-demo`, or `get-started`.
+- `ard_list_live_endpoints` — returns the curated list of live public ARD v1.0 registries and publishers for testing `search`, `preflight`, `crawl`, and `validate`.

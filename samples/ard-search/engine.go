@@ -1378,6 +1378,44 @@ func (s *ARDSearchStudio) Snapshot() StudioState {
 	}
 }
 
+// ValidateManifestResult holds conformance findings and canonical RFC 8785 JCS
+// output produced by ValidateManifestJSON.
+type ValidateManifestResult struct {
+	Report         ard.ConformanceReport `json:"report"`
+	CanonicalJSON  string                `json:"canonical_json,omitempty"`
+	SHA256Digest   string                `json:"sha256_digest,omitempty"`
+	CanonicalError string                `json:"canonical_error,omitempty"`
+}
+
+// ValidateManifestJSON runs ARD v1.0 conformance checks and RFC 8785 JCS
+// canonicalization against raw manifest JSON bytes and publishes a wire event.
+func (s *ARDSearchStudio) ValidateManifestJSON(raw []byte) ValidateManifestResult {
+	report := ard.ValidateManifest(raw)
+	res := ValidateManifestResult{Report: report}
+	canonical, err := ard.Canonicalize(raw)
+	if err != nil {
+		res.CanonicalError = err.Error()
+	} else {
+		res.CanonicalJSON = string(canonical)
+		res.SHA256Digest = ard.SHA256Digest(canonical)
+	}
+	status := "ok"
+	summary := fmt.Sprintf("Manifest valid (0 errors, %d warning(s), sha256=%s)", report.WarningCount, shortID(res.SHA256Digest))
+	if !report.Valid {
+		status = "error"
+		summary = fmt.Sprintf("Manifest invalid (%d error(s), %d warning(s))", report.ErrorCount, report.WarningCount)
+	}
+	s.bus.Publish(demo.ProtocolEvent{
+		From:     "manifest-lab",
+		To:       "ard.ValidateManifest",
+		Protocol: "VALIDATE",
+		Kind:     "validate",
+		Summary:  summary,
+		Status:   status,
+	})
+	return res
+}
+
 func formatUSD(cents int64) string {
 	neg := cents < 0
 	if neg {

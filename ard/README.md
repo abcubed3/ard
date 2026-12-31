@@ -18,6 +18,41 @@ CLI:
 go install ard.abcubed3.dev/cmd/ard@v0.1.0
 ```
 
+## Go SDK Quickstart
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	"ard.abcubed3.dev"
+)
+
+func main() {
+	ctx := context.Background()
+
+	if raw, err := os.ReadFile("manifest.json"); err == nil {
+		rep := ard.ValidateManifest(raw)
+		fmt.Printf("valid=%v errors=%d warnings=%d\n", rep.Valid, rep.ErrorCount, rep.WarningCount)
+	}
+
+	preflight, err := ard.PreflightDomain(ctx, "neuronto.com", ard.PreflightOptions{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("grade=%s score=%d method=%s\n", preflight.Grade, preflight.ReadinessScore, preflight.DiscoveryMethod)
+
+	res, err := ard.NewCrawler(ard.CrawlerConfig{}).CrawlDomain(ctx, "neuronto.com", "")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("entries=%d depth=%d\n", len(res.Entries), res.DepthReached)
+}
+```
+
 ## Zero-Dependency Guarantee
 
 - `ard/go.mod` contains **zero `require` directives** and **zero `replace` directives**.
@@ -43,6 +78,35 @@ ard preflight example.com
 ard crawl example.com
 ard search --registry https://registry.example/v1/search "espresso coffee"
 ```
+
+### Try Against Live ARD Endpoints
+
+Test all four subcommands against public ARD v1.0 registries and publishers from the official [ARD Connect Endpoints](https://agenticresourcediscovery.org/connect/#endpoints) and [ARD Reference Implementations](https://agenticresourcediscovery.org/ref_implementations/) (from a source checkout, replace `ard` with `go run ./ard/cmd/ard`):
+
+```sh
+# Search live registries (pass the full /search URL to --registry)
+ard search --registry https://agentfinder.github.com/api/v1/search --page-size 5 "weather"
+ard search --registry https://huggingface-hf-discover.hf.space/search --page-size 5 "summarize pdf"
+ard search --registry https://neuronto.com/search --federation auto --page-size 5 "extract text from a pdf"
+
+# Domain readiness preflight & catalog crawl
+ard preflight neuronto.com
+ard crawl neuronto.com
+ard crawl ora.ai
+
+# Validate a live manifest locally
+curl -sS https://neuronto.com/.well-known/ai-catalog.json -o /tmp/neuronto-catalog.json
+ard validate /tmp/neuronto-catalog.json
+```
+
+| Service | `preflight` / `crawl` domain | `search` (`--registry`) URL | Notes |
+| --- | --- | --- | --- |
+| **GitHub Agent Finder** | — | `https://agentfinder.github.com/api/v1/search` | Search registry only (no `/.well-known/*` manifest) |
+| **Hugging Face Discover** | — | `https://huggingface-hf-discover.hf.space/search` | Search registry only (no `/.well-known/*` manifest) |
+| **Neuronto** | `neuronto.com` | `https://neuronto.com/search` | Publisher + federated registry (`ai-catalog.json` & `ard.json`, nested crawl) |
+| **Ora Directory** | `ora.ai` | `https://ora.ai/api/ard/search` | Publisher + registry |
+| **Desvela** | `desvela.dev` | `https://registry.desvela.dev/search` | Publisher + registry |
+| **Nevermined** | `api.live.nevermined.app` | — | Publisher with nested sub-catalogs |
 
 ## Testing & Fuzzing
 

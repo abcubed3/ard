@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"ard.abcubed3.dev"
 	"github.com/abcubed3/ard/samples/internal/demo"
 	adkagent "google.golang.org/adk/v2/agent"
 	"google.golang.org/genai"
@@ -41,6 +42,7 @@ func newAppServer(studio *ARDSearchStudio, ag *searchAgent, allowedOrigins []str
 	s.mux.HandleFunc("POST /api/policy", s.handlePolicy)
 	s.mux.HandleFunc("POST /api/crawl", s.handleCrawl)
 	s.mux.HandleFunc("POST /api/preflight", s.handlePreflight)
+	s.mux.HandleFunc("POST /api/validate", s.handleValidate)
 	s.mux.HandleFunc("POST /api/reset", s.handleReset)
 
 	sub, err := fs.Sub(webFS, "web")
@@ -146,6 +148,28 @@ func (s *appServer) handlePreflight(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	demo.WriteJSON(w, http.StatusOK, s.studio.Snapshot())
+}
+
+type validateRequest struct {
+	Manifest string `json:"manifest"`
+}
+
+func (s *appServer) handleValidate(w http.ResponseWriter, r *http.Request) {
+	var req validateRequest
+	if err := demo.ReadJSON(r, &req); err != nil {
+		demo.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if strings.TrimSpace(req.Manifest) == "" {
+		demo.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "manifest is required"})
+		return
+	}
+	raw := []byte(req.Manifest)
+	if len(raw) > ard.MaxManifestBytes {
+		demo.WriteJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "manifest exceeds maximum allowed size"})
+		return
+	}
+	demo.WriteJSON(w, http.StatusOK, s.studio.ValidateManifestJSON(raw))
 }
 
 func (s *appServer) handleReset(w http.ResponseWriter, _ *http.Request) {

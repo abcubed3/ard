@@ -8,7 +8,7 @@ Standalone, unpublished Go module (`samples/go.mod`) showcasing **ARD v1.0** dri
 
 | Sample | Folder | Default URL | Marketing Site Target | Highlights |
 | --- | --- | --- | --- | --- |
-| **ARD Search Studio** | [`ard-search/`](./ard-search/) | `http://127.0.0.1:8091` | `site/ard` | 3 live `did:web`-signed ARD domains (`Link` header, nested `/.well-known/ai-catalog.json`, `robots.txt` `Agentmap:`), §4.5.1 anti-squatting rejection, hybrid lexical + vector RRF search, private/public `HybridPolicy`, bounded peer federation with §4.6 reconciliation, `PreflightDomain` scoring, `Explore` facets, and signed `WatchEvent` diffs. |
+| **ARD Search Studio** | [`ard-search/`](./ard-search/) | `http://127.0.0.1:8091` | `site/ard` | 3 live `did:web`-signed ARD domains (`Link` header, nested `/.well-known/ai-catalog.json`, `robots.txt` `Agentmap:`), §4.5.1 anti-squatting rejection, hybrid lexical + vector RRF search, private/public `HybridPolicy`, bounded peer federation with §4.6 reconciliation, `PreflightDomain` scoring, clickable `Explore` facets, Copy URN, **Run Full Tour**, live **Manifest Lab** (`POST /api/validate` + RFC 8785 JCS canonicalizer), wire feed protocol filters, `/` search shortcut, and signed `WatchEvent` diffs. |
 
 ## Quick Start
 

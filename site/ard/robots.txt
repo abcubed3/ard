@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Agentmap: https://ard.abcubed3.dev/.well-known/ai-catalog.json

@@ -25,6 +25,7 @@
         <div class="topbar-actions">
           <span class="status-pill"><i id="conn-dot"></i><span id="conn-label" role="status" aria-live="polite" aria-atomic="true">Loading Go WASM…</span></span>
           <span class="chip" id="llm-chip">LLM: wasm</span>
+          <button type="button" class="btn-outline" id="btn-tour">Run Full Tour</button>
           <button type="button" class="btn-ghost" id="btn-reset">Reset Session</button>
         </div>
       </div>
@@ -84,7 +85,7 @@
             </div>
           </div>
           <form id="chat-form" class="chat-form">
-            <input type="text" id="chat-input" placeholder='Try: Search "security code review" or Crawl 3 domains…' aria-label="Message the ARD search agent" required />
+            <input type="text" id="chat-input" placeholder='Press / to search — e.g. Search "security code review" or Crawl 3 domains…' aria-label="Message the ARD search agent" required />
             <button type="submit" class="btn-coral" id="chat-submit">Send →</button>
           </form>
         </div>
@@ -106,7 +107,8 @@
           <div class="tabs" role="tablist" aria-label="ARD search inspector views">
             <button type="button" class="tab is-active" id="tab-btn-results" data-tab="results" role="tab" aria-selected="true" aria-controls="tab-results" tabindex="0">Search &amp; Facets</button>
             <button type="button" class="tab" id="tab-btn-preflight" data-tab="preflight" role="tab" aria-selected="false" aria-controls="tab-preflight" tabindex="-1">Preflight &amp; Trust</button>
-            <button type="button" class="tab" id="tab-btn-wire" data-tab="wire" role="tab" aria-selected="false" aria-controls="tab-wire" tabindex="-1">Live Wire Feed</button>
+            <button type="button" class="tab" id="tab-btn-validate" data-tab="validate" role="tab" aria-selected="false" aria-controls="tab-validate" tabindex="-1">Manifest Lab</button>
+            <button type="button" class="tab" id="tab-btn-wire" data-tab="wire" role="tab" aria-selected="false" aria-controls="tab-wire" tabindex="-1">Live Wire Feed <span class="tab-count" id="wire-count">0</span></button>
           </div>
 
           <div class="tab-panel is-active" id="tab-results" role="tabpanel" aria-labelledby="tab-btn-results">
@@ -117,7 +119,35 @@
             <div id="preflight-root" class="empty-state">Run <strong>Preflight &amp; Conformance</strong> to inspect readiness scores, §D.1/§D.2 conformance findings, rejected squatted URNs, and signed <code>WatchEvent</code> diffs.</div>
           </div>
 
+          <div class="tab-panel" id="tab-validate" role="tabpanel" aria-labelledby="tab-btn-validate" hidden>
+            <div class="manifest-lab">
+              <div class="preset-row" role="group" aria-label="Manifest presets">
+                <span class="eyebrow">PRESETS</span>
+                <button type="button" class="prompt-chip" data-manifest-preset="valid">Valid ARD v1.0</button>
+                <button type="button" class="prompt-chip" data-manifest-preset="broken-jcs">Unsorted JCS</button>
+                <button type="button" class="prompt-chip" data-manifest-preset="url-data-conflict">url + data Conflict</button>
+              </div>
+              <textarea id="manifest-input" class="manifest-textarea" rows="10" spellcheck="false" aria-label="ARD manifest JSON input" placeholder='Paste an ARD v1.0 manifest JSON object or pick a preset above…'></textarea>
+              <div class="manifest-actions">
+                <button type="button" class="btn-coral" id="btn-validate">Validate (ard.ValidateManifest)</button>
+                <button type="button" class="btn-secondary" id="btn-canonicalize">Format JCS</button>
+                <button type="button" class="btn-secondary" id="btn-copy-validate-cli">Copy CLI Command</button>
+              </div>
+              <div id="validate-root" class="empty-state">Pick a preset or paste an ARD v1.0 manifest JSON object, then click <strong>Validate</strong> to inspect conformance findings and its RFC 8785 JCS SHA-256 digest.</div>
+            </div>
+          </div>
+
           <div class="tab-panel" id="tab-wire" role="tabpanel" aria-labelledby="tab-btn-wire" hidden>
+            <div class="wire-filters" id="wire-filters" role="group" aria-label="Filter wire events by protocol">
+              <button type="button" class="wire-filter-btn is-active" data-wire-filter="all">All</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="crawl">CRAWL</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="did-web">DID-WEB</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="anti-squat">ANTI-SQUAT</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="federation">FEDERATION</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="preflight">PREFLIGHT</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="watch">WATCH</button>
+              <button type="button" class="wire-filter-btn" data-wire-filter="validate">VALIDATE</button>
+            </div>
             <div class="timeline" id="timeline"></div>
           </div>
         </div>

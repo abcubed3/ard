@@ -479,6 +479,68 @@
         });
       },
     },
+    {
+      name: "ard_list_live_endpoints",
+      description:
+        "Return a curated list of live public ARD v1.0 registries and publishers for testing ard search, preflight, crawl, and validate commands.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+        additionalProperties: false,
+      },
+      annotations: {
+        readOnlyHint: true,
+      },
+      execute: async () =>
+        toToolResult({
+          specReference: "https://agenticresourcediscovery.org/ref_implementations/",
+          endpoints: [
+            {
+              name: "GitHub Agent Finder",
+              domain: null,
+              searchUrl: "https://agentfinder.github.com/api/v1/search",
+              notes: "Search registry only (no /.well-known/* manifest)",
+            },
+            {
+              name: "Hugging Face Discover",
+              domain: null,
+              searchUrl: "https://huggingface-hf-discover.hf.space/search",
+              notes: "Search registry only (no /.well-known/* manifest)",
+            },
+            {
+              name: "Neuronto",
+              domain: "neuronto.com",
+              searchUrl: "https://neuronto.com/search",
+              notes: "Publisher + federated registry (ai-catalog.json & ard.json, nested crawl)",
+            },
+            {
+              name: "Ora Directory",
+              domain: "ora.ai",
+              searchUrl: "https://ora.ai/api/ard/search",
+              notes: "Publisher + registry",
+            },
+            {
+              name: "Desvela",
+              domain: "desvela.dev",
+              searchUrl: "https://registry.desvela.dev/search",
+              notes: "Publisher + registry",
+            },
+            {
+              name: "Nevermined",
+              domain: "api.live.nevermined.app",
+              searchUrl: null,
+              notes: "Publisher with nested sub-catalogs",
+            },
+            {
+              name: "ARD for Go",
+              domain: "ard.abcubed3.dev",
+              searchUrl: null,
+              manifestUrl: "https://ard.abcubed3.dev/.well-known/ai-catalog.json",
+              notes: "Project catalog describing Go SDK, ard CLI, and WASM demo",
+            },
+          ],
+        }),
+    },
   ];
 
   async function registerTool(tool) {

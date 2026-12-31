@@ -10,6 +10,7 @@
     <meta name="description" content="Zero-dependency Go 1.27 SDK and CLI for Agentic Resource Discovery (ARD v1.0): 5-mechanism crawling, did:web ES256 verification, hybrid RRF search, federation, and enterprise governance.">
     <title>ARD for Go — Agentic Resource Discovery v1.0, in code</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json">
     <link rel="stylesheet" href="./styles.css">
     <script src="./script.js" defer></script>
     <script src="./webmcp.js" defer></script>
@@ -218,6 +219,40 @@
             <div class="install-links"><a href="https://pkg.go.dev/ard.abcubed3.dev" target="_blank" rel="noreferrer">Package docs <span aria-hidden="true">↗</span></a><a href="https://github.com/abcubed3/ard/tree/main/ard" target="_blank" rel="noreferrer">ARD source <span aria-hidden="true">↗</span></a></div>
           </div>
         </div>
+        <div class="section-shell recipes-shell">
+          <div class="recipes-panel" id="live-recipes">
+            <div class="recipes-head">
+              <div>
+                <span class="section-index">TRY IN 30 SECONDS</span>
+                <h3>Live public ARD v1.0 recipes</h3>
+              </div>
+              <div class="recipes-tabs" role="tablist" aria-label="Choose a live ARD recipe">
+                <button class="recipe-tab is-active" id="recipe-tab-search" type="button" role="tab" aria-selected="true" aria-controls="recipe-panel" tabindex="0" data-recipe="search">Search</button>
+                <button class="recipe-tab" id="recipe-tab-preflight" type="button" role="tab" aria-selected="false" aria-controls="recipe-panel" tabindex="-1" data-recipe="preflight">Preflight</button>
+                <button class="recipe-tab" id="recipe-tab-crawl" type="button" role="tab" aria-selected="false" aria-controls="recipe-panel" tabindex="-1" data-recipe="crawl">Crawl</button>
+                <button class="recipe-tab" id="recipe-tab-validate" type="button" role="tab" aria-selected="false" aria-controls="recipe-panel" tabindex="-1" data-recipe="validate">Validate</button>
+                <button class="recipe-tab" id="recipe-tab-sdk" type="button" role="tab" aria-selected="false" aria-controls="recipe-panel" tabindex="-1" data-recipe="sdk">Go SDK</button>
+              </div>
+            </div>
+            <div class="recipes-body" id="recipe-panel" role="tabpanel" aria-labelledby="recipe-tab-search" tabindex="0">
+              <div class="recipe-code-wrap">
+                <pre><code id="recipe-code"># Search live registries (pass the full /search URL to --registry)
+ard search --registry https://agentfinder.github.com/api/v1/search --page-size 5 "weather"
+ard search --registry https://huggingface-hf-discover.hf.space/search --page-size 5 "summarize pdf"
+ard search --registry https://neuronto.com/search --federation auto --page-size 5 "extract text from a pdf"</code></pre>
+                <button class="copy-button recipe-copy" type="button" aria-label="Copy recipe snippet" data-copy-recipe><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M12 7V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7" stroke="currentColor" stroke-width="1.4"/></svg><span class="copy-label">Copy</span></button>
+                <span class="sr-only" id="recipe-copy-status" role="status" aria-live="polite"></span>
+              </div>
+              <div class="recipes-foot">
+                <span id="recipe-note">From a source checkout, replace <code>ard</code> with <code>go run ./ard/cmd/ard</code>.</span>
+                <div class="recipes-links">
+                  <a href="./.well-known/ai-catalog.json">Catalog JSON <span aria-hidden="true">↗</span></a>
+                  <a href="https://agenticresourcediscovery.org/ref_implementations/" target="_blank" rel="noreferrer">Reference implementations <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="closing section-shell">
@@ -231,7 +266,7 @@
       <div class="section-shell footer-inner">
         <a class="brand footer-brand" href="#" aria-label="ARD Go home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ard<span class="brand-slash">/</span>go</span></a>
         <span class="footer-note">Open specification. Verifiable discovery.</span>
-        <div class="footer-links"><a href="https://github.com/abcubed3/ard/blob/main/ard/README.md" target="_blank" rel="noreferrer">SDK docs</a><a href="https://github.com/abcubed3/ard/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a><a href="https://github.com/abcubed3/ard/blob/main/LICENSE" target="_blank" rel="noreferrer">Apache-2.0</a><a href="https://github.com/abcubed3/ard" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></div>
+        <div class="footer-links"><a href="./.well-known/ai-catalog.json">Catalog JSON</a><a href="https://github.com/abcubed3/ard/blob/main/ard/README.md" target="_blank" rel="noreferrer">SDK docs</a><a href="https://github.com/abcubed3/ard/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a><a href="https://github.com/abcubed3/ard/blob/main/LICENSE" target="_blank" rel="noreferrer">Apache-2.0</a><a href="https://github.com/abcubed3/ard" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></div>
       </div>
     </footer>
   </body>

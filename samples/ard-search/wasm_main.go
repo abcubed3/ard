@@ -62,6 +62,13 @@ func main() {
 		}
 		return studio.Snapshot(), nil
 	}))
+	bridge.Set("validateManifest", promiseFunc(func(args []js.Value) (any, error) {
+		raw := ""
+		if len(args) > 0 {
+			raw = args[0].String()
+		}
+		return studio.ValidateManifestJSON([]byte(raw)), nil
+	}))
 	bridge.Set("reset", promiseFunc(func(_ []js.Value) (any, error) {
 		studio.Reset()
 		return studio.Snapshot(), nil

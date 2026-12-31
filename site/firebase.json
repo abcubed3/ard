@@ -30,6 +30,32 @@
                             "value": "public, max-age=3600"
                         }
                     ]
+                },
+                {
+                    "source": "/.well-known/*.json",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/ai-catalog+json; charset=utf-8"
+                        },
+                        {
+                            "key": "Access-Control-Allow-Origin",
+                            "value": "*"
+                        },
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=300"
+                        }
+                    ]
+                },
+                {
+                    "source": "/",
+                    "headers": [
+                        {
+                            "key": "Link",
+                            "value": "<https://ard.abcubed3.dev/.well-known/ai-catalog.json>; rel=\"ai-catalog\""
+                        }
+                    ]
                 }
             ],
             "rewrites": [

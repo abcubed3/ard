@@ -151,6 +151,31 @@ h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.065em;
   .demo-facts { padding-left: 0; padding-top: 18px; border-left: 0; border-top: 1px solid #3a4640; grid-template-columns: 1fr 1fr; }
 }
 
+.recipes-shell { margin-top: 38px; }
+.recipes-panel { border: 1px solid #3a4640; border-radius: 6px; background: var(--dark); color: #f3f4ec; overflow: hidden; box-shadow: 0 18px 46px rgb(32 41 35 / 12%); }
+.recipes-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 22px 24px 14px; border-bottom: 1px solid #343e37; }
+.recipes-head .section-index { color: var(--coral); font-size: 8px; }
+.recipes-head h3 { margin: 6px 0 0; font: 550 22px var(--display); letter-spacing: -.03em; color: #f3f4ec; }
+.recipes-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.recipe-tab { border: 1px solid #445047; border-radius: 999px; background: var(--dark-soft); color: #cfd6cb; padding: 6px 12px; font: 600 10px var(--mono); cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
+.recipe-tab:hover { border-color: var(--coral); color: #f3f4ec; }
+.recipe-tab.is-active { background: var(--coral); border-color: var(--coral); color: #2f231e; }
+.recipes-body { padding: 18px 24px 20px; }
+.recipe-code-wrap { position: relative; border: 1px solid #3c4840; border-radius: 5px; background: #19211c; padding: 16px 96px 16px 16px; overflow-x: auto; }
+.recipe-code-wrap pre { margin: 0; font: 11px/1.65 var(--mono); color: #dce3d8; white-space: pre; }
+.recipe-copy { position: absolute; top: 12px; right: 12px; }
+.recipes-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 10px; color: #aeb8ab; }
+.recipes-foot code { padding: 1px 4px; border-radius: 3px; background: var(--dark-soft); color: #dce3d8; font: 10px var(--mono); }
+.recipes-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.recipes-links a { color: var(--coral); font-weight: 600; border-bottom: 1px solid rgb(255 150 120 / 40%); padding-bottom: 1px; }
+
+@media (max-width: 650px) {
+  .recipes-head, .recipes-body { padding-inline: 16px; }
+  .recipe-code-wrap { padding: 14px; padding-top: 48px; }
+  .recipe-copy { top: 10px; right: 10px; }
+  .recipe-code-wrap pre { font-size: 10px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }

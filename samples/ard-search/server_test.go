@@ -66,6 +66,45 @@ func TestAppServerRoutesAndADKChat(t *testing.T) {
 		t.Fatalf("POST /api/preflight unexpected: %d %s", rec.Code, rec.Body.String())
 	}
 
+	// POST /api/validate (valid canonical manifest)
+	validDoc := `{"entries":[{"displayName":"Test Tool","identifier":"urn:air:example.com:tool:test","representativeQueries":["Find the test tool","Run a test query"],"type":"application/mcp-server-card+json","url":"https://example.com/mcp"}],"specVersion":"1.0"}`
+	valBody, _ := json.Marshal(validateRequest{Manifest: validDoc})
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/validate", bytes.NewReader(valBody)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("POST /api/validate valid status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var validRes ValidateManifestResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &validRes); err != nil {
+		t.Fatalf("decode valid validate response: %v", err)
+	}
+	if !validRes.Report.Valid || validRes.SHA256Digest == "" || validRes.CanonicalJSON == "" {
+		t.Fatalf("expected valid report with JCS digest, got: %+v", validRes)
+	}
+
+	// POST /api/validate (invalid manifest: mutually exclusive url + data)
+	invalidDoc := `{"entries":[{"data":{"name":"Inline"},"displayName":"Conflict","identifier":"urn:air:example.com:mcp:conflict","representativeQueries":["Run entry","Test conflict"],"type":"application/mcp-server-card+json","url":"https://example.com/mcp"}],"specVersion":"1.0"}`
+	invalidBody, _ := json.Marshal(validateRequest{Manifest: invalidDoc})
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/validate", bytes.NewReader(invalidBody)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("POST /api/validate invalid status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var invalidRes ValidateManifestResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &invalidRes); err != nil {
+		t.Fatalf("decode invalid validate response: %v", err)
+	}
+	if invalidRes.Report.Valid || invalidRes.Report.ErrorCount == 0 {
+		t.Fatalf("expected invalid report with errors, got: %+v", invalidRes)
+	}
+
+	// POST /api/validate (empty manifest -> 400)
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/validate", bytes.NewReader([]byte(`{"manifest":"   "}`))))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("POST /api/validate empty status = %d, want 400", rec.Code)
+	}
+
 	// POST /api/reset
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/reset", nil))

@@ -149,3 +149,114 @@ if (launchDemoBtn && demoFrameWrap) {
     }
   });
 }
+
+const recipeOptions = {
+  search: {
+    code: `# Search live registries (pass the full /search URL to --registry)
+ard search --registry https://agentfinder.github.com/api/v1/search --page-size 5 "weather"
+ard search --registry https://huggingface-hf-discover.hf.space/search --page-size 5 "summarize pdf"
+ard search --registry https://neuronto.com/search --federation auto --page-size 5 "extract text from a pdf"`,
+    note: 'From a source checkout, replace <code>ard</code> with <code>go run ./ard/cmd/ard</code>.',
+  },
+  preflight: {
+    code: `# Score domain readiness across all 5 §5.1 mechanisms and §D.1/§D.2 conformance
+ard preflight neuronto.com
+ard preflight ora.ai`,
+    note: "Returns JSON with readinessScore, grade, discoveryMethod, checks, and remediationSteps.",
+  },
+  crawl: {
+    code: `# Crawl open-web manifests and follow nested sub-catalogs (depth <= 4)
+ard crawl neuronto.com
+ard crawl desvela.dev`,
+    note: "Uses SSRF-hardened dial-time IP checks and ETag 304 caching via <code>ard.NewCrawler</code>.",
+  },
+  validate: {
+    code: `# Download a live manifest and check RFC 8785 JCS + ARD v1.0 conformance
+curl -sS https://neuronto.com/.well-known/ai-catalog.json -o /tmp/neuronto.json
+ard validate /tmp/neuronto.json`,
+    note: "Checks duplicate keys, canonical JCS formatting, mutually exclusive url/data, and trustManifests[].",
+  },
+  sdk: {
+    code: `rep, err := ard.PreflightDomain(ctx, "neuronto.com", ard.PreflightOptions{})
+if err != nil {
+    return err
+}
+fmt.Printf("grade=%s score=%d valid=%v\\n", rep.Grade, rep.ReadinessScore, rep.Conformance.Valid)
+
+res, err := ard.NewCrawler(ard.CrawlerConfig{}).CrawlDomain(ctx, "neuronto.com", "")`,
+    note: "Zero external dependencies — only the Go 1.27 standard library.",
+  },
+};
+
+const recipeTabs = [...document.querySelectorAll(".recipe-tab")];
+const recipeCode = document.querySelector("#recipe-code");
+const recipeNote = document.querySelector("#recipe-note");
+const recipePanel = document.querySelector("#recipe-panel");
+const recipeCopyBtn = document.querySelector("[data-copy-recipe]");
+const recipeCopyStatus = document.querySelector("#recipe-copy-status");
+let recipeCopyTimeout;
+
+if (recipeTabs.length && recipeCode && recipePanel) {
+  for (const tab of recipeTabs) {
+    tab.addEventListener("click", () => {
+      const option = recipeOptions[tab.dataset.recipe];
+      if (!option) return;
+      for (const candidate of recipeTabs) {
+        const active = candidate === tab;
+        candidate.classList.toggle("is-active", active);
+        candidate.setAttribute("aria-selected", String(active));
+        candidate.tabIndex = active ? 0 : -1;
+      }
+      recipeCode.textContent = option.code;
+      if (recipeNote) recipeNote.innerHTML = option.note;
+      recipePanel.setAttribute("aria-labelledby", tab.id);
+      if (recipeCopyBtn) {
+        recipeCopyBtn.querySelector(".copy-label").textContent = "Copy";
+        recipeCopyBtn.setAttribute("aria-label", "Copy recipe snippet");
+      }
+    });
+
+    tab.addEventListener("keydown", (event) => {
+      const currentIndex = recipeTabs.indexOf(tab);
+      const nextIndex = event.key === "ArrowRight"
+        ? (currentIndex + 1) % recipeTabs.length
+        : event.key === "ArrowLeft"
+          ? (currentIndex - 1 + recipeTabs.length) % recipeTabs.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? recipeTabs.length - 1
+              : -1;
+      if (nextIndex < 0) return;
+      event.preventDefault();
+      recipeTabs[nextIndex].focus();
+      recipeTabs[nextIndex].click();
+    });
+  }
+}
+
+if (recipeCopyBtn && recipeCode) {
+  recipeCopyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(recipeCode.textContent);
+      recipeCopyBtn.querySelector(".copy-label").textContent = "Copied";
+      recipeCopyBtn.setAttribute("aria-label", "Recipe snippet copied");
+      if (recipeCopyStatus) {
+        recipeCopyStatus.textContent = "";
+        setTimeout(() => {
+          recipeCopyStatus.textContent = "Recipe snippet copied to clipboard.";
+        }, 10);
+      }
+      clearTimeout(recipeCopyTimeout);
+      recipeCopyTimeout = setTimeout(() => {
+        recipeCopyBtn.querySelector(".copy-label").textContent = "Copy";
+        recipeCopyBtn.setAttribute("aria-label", "Copy recipe snippet");
+      }, 1800);
+    } catch {
+      recipeCopyBtn.querySelector(".copy-label").textContent = "Select";
+      if (recipeCopyStatus) {
+        recipeCopyStatus.textContent = "Clipboard unavailable. Select the snippet to copy.";
+      }
+    }
+  });
+}
