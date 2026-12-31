@@ -37,7 +37,11 @@ func mainExit() int {
 }
 
 func run(ctx context.Context, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
+	if len(args) < 1 {
+		printRootUsage()
+		return 0, nil
+	}
+	if isHelp(args[0]) {
 		printRootUsage()
 		return 0, nil
 	}
@@ -78,8 +82,13 @@ Run "<group> --help" for group commands and flags.`)
 }
 
 func runVersion(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
-		fmt.Println("Usage: repo version <show|next|sync> [flags] [v0.x.y]")
+	const usage = "Usage: repo version <show|next|sync> [flags] [v0.x.y]"
+	if len(args) < 1 {
+		fmt.Println(usage)
+		return 0, nil
+	}
+	if isHelp(args[0]) {
+		fmt.Println(usage)
 		return 0, nil
 	}
 	vcs, err := repoctx.DetectVCS(root)
@@ -118,8 +127,13 @@ func runVersion(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runChangelog(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
-		fmt.Println("Usage: repo changelog add [--bump auto|patch|minor|major] [--auto] [--from <ref>] [--dry-run] [v0.x.y]")
+	const usage = "Usage: repo changelog add [--bump auto|patch|minor|major] [--auto] [--from <ref>] [--dry-run] [v0.x.y]"
+	if len(args) < 1 {
+		fmt.Println(usage)
+		return 0, nil
+	}
+	if isHelp(args[0]) {
+		fmt.Println(usage)
 		return 0, nil
 	}
 	if args[0] != "add" {
@@ -153,8 +167,13 @@ func runChangelog(ctx context.Context, root string, args []string) (int, error) 
 }
 
 func runTag(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
-		fmt.Println("Usage: repo tag <list|add> [flags] [v0.x.y]")
+	const usage = "Usage: repo tag <list|add> [flags] [v0.x.y]"
+	if len(args) < 1 {
+		fmt.Println(usage)
+		return 0, nil
+	}
+	if isHelp(args[0]) {
+		fmt.Println(usage)
 		return 0, nil
 	}
 	switch args[0] {
@@ -176,8 +195,13 @@ func runTag(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runCheck(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
-		fmt.Println("Usage: repo check <changelog|standalone|gorelease|fuzz> [flags]")
+	const usage = "Usage: repo check <changelog|standalone|gorelease|fuzz> [flags]"
+	if len(args) < 1 {
+		fmt.Println(usage)
+		return 0, nil
+	}
+	if isHelp(args[0]) {
+		fmt.Println(usage)
 		return 0, nil
 	}
 	switch args[0] {
@@ -237,8 +261,13 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runRelease(ctx context.Context, root string, args []string) (int, error) {
-	if len(args) == 0 || isHelp(args[0]) {
-		fmt.Println("Usage: repo release <prepare|preflight|prepare-pr|publish|smoke|notes|github-release> [flags] [v0.x.y]")
+	const usage = "Usage: repo release <prepare|preflight|prepare-pr|publish|smoke|notes|github-release> [flags] [v0.x.y]"
+	if len(args) < 1 {
+		fmt.Println(usage)
+		return 0, nil
+	}
+	if isHelp(args[0]) {
+		fmt.Println(usage)
 		return 0, nil
 	}
 	sub := args[0]
