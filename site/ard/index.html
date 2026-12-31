@@ -42,34 +42,34 @@
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> AGENTIC RESOURCE DISCOVERY <span class="eyebrow-version">ARD v1.0</span></div>
             <h1>Agents,<br>discovered.<br><span>Verified.</span></h1>
-            <p class="hero-lede">A zero-dependency Go 1.27 SDK and CLI for the complete ARD v1.0 lifecycle—from crawling open-web manifests and enforcing <code>did:web</code> trust to hybrid RRF search, bounded federation, and signed watch events.</p>
+            <p class="hero-lede">A pure Go SDK and CLI for the complete ARD v1.0 lifecycle—from crawling open-web manifests and enforcing <code>did:web</code> trust to hybrid RRF search, bounded federation, and signed watch events.</p>
             <div class="hero-actions">
               <a class="button button-coral" href="#get-started">Start building <span aria-hidden="true">↗</span></a>
               <a class="hero-source" href="https://github.com/abcubed3/ard" target="_blank" rel="noreferrer">Explore ard.abcubed3.dev <span aria-hidden="true">↗</span></a>
             </div>
             <div class="hero-facts" role="region" aria-label="ARD SDK highlights">
-              <span><i aria-hidden="true"></i> Go 1.27 · Zero deps</span><span>ARD v1.0 · RFC 8785 JCS</span><span>ES256 JWS · did:web</span>
+              <span>ARD v1.0</span>
             </div>
           </div>
 
           <div class="conversation-card" role="region" aria-label="ARD discovery and verification pipeline">
             <div class="conversation-top"><span>ARD / DISCOVERY PIPELINE</span><span class="session-state"><i aria-hidden="true"></i> VERIFIED</span></div>
             <div class="conversation-meta"><span>OPEN-WEB PUBLISHER</span><span class="meta-line"></span><span>FEDERATED REGISTRY</span></div>
-            <div class="conversation-head"><div><small>SPECIFICATION</small><strong>ARD v1.0</strong></div><span class="version-chip">JCS + ES256</span></div>
+            <div class="conversation-head"><div><small>SPECIFICATION</small><strong>ARD v1.0</strong></div></div>
             <div class="message-list">
               <article class="message message-agent">
                 <span class="message-icon" aria-hidden="true">1</span><div><small>CRAWLER → DOMAIN</small><strong>Discover across 5 ARD mechanisms</strong><p>Link header · HTML · /.well-known/* · robots.txt · DNS TXT</p></div><span class="message-status">01</span>
               </article>
               <div class="message-link"><span></span><small>/.well-known/ai-catalog.json · depth ≤ 4</small></div>
               <article class="message message-merchant">
-                <span class="message-icon" aria-hidden="true">2</span><div><small>TRUST VERIFIER (§4.5.1)</small><strong>Bind authority &amp; verify signatures</strong><p>urn:air: exact A-label · did:web · closed trustManifests[]</p></div><span class="message-status">02</span>
+                <span class="message-icon" aria-hidden="true">2</span><div><small>TRUST VERIFIER </small><strong>Bind authority &amp; verify signatures</strong><p>urn:air: exact A-label · did:web · closed trustManifests[]</p></div><span class="message-status">02</span>
               </article>
               <div class="message-link"><span></span><small>RRF search · traceparent · federation=none</small></div>
               <article class="message message-checkout">
-                <span class="message-icon" aria-hidden="true">✓</span><div><small>REGISTRY &amp; FEDERATION (§5.3–5.5)</small><strong>Rank, reconcile &amp; govern results</strong><p>Hybrid RRF · SemVer §4.6 · JSON-LD · HybridPolicy</p></div><span class="message-status">03</span>
+                <span class="message-icon" aria-hidden="true">✓</span><div><small>REGISTRY &amp; FEDERATION </small><strong>Rank, reconcile &amp; govern results</strong><p>Hybrid RRF · SemVer §4.6 · JSON-LD · HybridPolicy</p></div><span class="message-status">03</span>
               </article>
             </div>
-            <div class="conversation-bottom"><span>SSRF-SAFE</span><span>CONFORMANCE §D.1/§D.2</span><span>ZERO DEPS</span></div>
+            <div class="conversation-bottom"><span>SSRF-SAFE</span><span>CONFORMANCE </span></div>
             <div class="conversation-orbit orbit-a" aria-hidden="true"></div><div class="conversation-orbit orbit-b" aria-hidden="true"></div>
           </div>
         </div>
@@ -79,8 +79,8 @@
       <section class="signal-strip" aria-label="ARD Go SDK highlights">
         <div class="section-shell signal-grid">
           <div class="signal-lead"><span class="section-index">01 / THE TOOLKIT</span><strong>Spec-complete. Zero dependencies.</strong></div>
-          <div class="signal-item"><span>01</span><strong>Crawl</strong><small>All 5 §5.1 mechanisms</small></div>
-          <div class="signal-item"><span>02</span><strong>Verify</strong><small>did:web &amp; anti-squatting</small></div>
+          <div class="signal-item"><span>01</span><strong>Crawl</strong><small>All 5 mechanisms</small></div>
+          <div class="signal-item"><span>02</span><strong>Verify</strong><small>anti-squatting</small></div>
           <div class="signal-item"><span>03</span><strong>Search</strong><small>Hybrid RRF &amp; federation</small></div>
         </div>
       </section>
@@ -116,14 +116,14 @@
             <span class="capability-top"><span>registry.go · filter.go · ebnf.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
             <span class="capability-glyph" aria-hidden="true">04</span>
             <h3>Hybrid Search &amp; Facets</h3>
-            <p><code>RegistryService</code> with lexical + vector RRF ranking, SemVer §4.6 collapsing, cross-prefix JSON-LD filters, faceted <code>Explore</code>, and EBNF listing.</p>
+            <p><code>RegistryService</code> with lexical + vector RRF ranking, SemVer collapsing, cross-prefix JSON-LD filters, faceted <code>Explore</code>, and EBNF listing.</p>
             <span class="capability-link">Registry engine <span aria-hidden="true">→</span></span>
           </a>
           <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/federation.go" target="_blank" rel="noreferrer">
             <span class="capability-top"><span>federation.go · versions.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
             <span class="capability-glyph" aria-hidden="true">05</span>
             <h3>Bounded Peer Federation</h3>
-            <p>Concurrent ≤ 1500ms peer fan-out with circuit breakers, sanitized W3C <code>traceparent</code> headers, loop guards, and §4.6 reconciliation.</p>
+            <p>Concurrent ≤ 1500ms peer fan-out with circuit breakers, sanitized W3C <code>traceparent</code> headers, loop guards, and reconciliation.</p>
             <span class="capability-link">Federation client <span aria-hidden="true">→</span></span>
           </a>
           <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/enterprise.go" target="_blank" rel="noreferrer">
@@ -172,12 +172,12 @@
         <div class="section-shell">
           <div class="section-heading">
             <div><span class="section-index">05 / IN-BROWSER SANDBOX</span><h2>Three domains.<br><span>Zero servers.</span></h2></div>
-            <p>Compiled to Go WebAssembly over an in-memory <code>http.RoundTripper</code>. Crawl manifests, reject squatted URNs, run federated hybrid RRF searches, score preflights, and verify signed watch diffs right in your browser.</p>
+            <p>Compiled to WebAssembly. Crawl manifests, reject squatted URNs, run federated hybrid RRF searches, score preflights, and verify signed watch diffs right in your browser.</p>
           </div>
           <div class="demo-launcher" id="demo-launcher">
             <div class="demo-preview">
               <div class="demo-preview-copy">
-                <span class="demo-kicker">ARD SEARCH STUDIO · PURE GO WASM</span>
+                <span class="demo-kicker">ARD SEARCH STUDIO</span>
                 <h3>Discovery, Trust &amp; Federation Sandbox</h3>
                 <p>Explore <code>veloce.example</code> (<strong>Link header</strong>), <code>apex-tools.example</code> (<strong>nested sub-catalog + squatted URN</strong>), and <code>atlas-data.example</code> (<strong>robots.txt Agentmap</strong>) alongside a live federated peer registry and private org corpus.</p>
                 <div class="demo-actions">
@@ -186,9 +186,9 @@
                 </div>
               </div>
               <div class="demo-facts" aria-label="Sandbox capabilities">
-                <span><strong>Crawl</strong> 5 §5.1 mechanisms</span>
-                <span><strong>Trust</strong> did:web ES256 &amp; §4.5.1</span>
-                <span><strong>Search</strong> Hybrid RRF + §4.6 peers</span>
+                <span><strong>Crawl</strong> 5 mechanisms</span>
+                <span><strong>Trust</strong> did:web ES256</span>
+                <span><strong>Search</strong> Hybrid RRF + peers</span>
                 <span><strong>Watch</strong> JCS diff + HMAC verified</span>
               </div>
             </div>
