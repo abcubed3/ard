@@ -34,6 +34,8 @@ jobs:
     name: Shared CI Verification Gate
     if: ${{ inputs.mode != 'prepare-pr' }}
     uses: ./.github/workflows/verify.yml
+    with:
+      full_checks: true
 
   prepare-pr:
     name: Prepare Release PR
