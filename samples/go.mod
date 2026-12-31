@@ -5,7 +5,7 @@ go 1.27
 require (
 	ard.abcubed3.dev v0.1.0
 	google.golang.org/adk/v2 v2.11.0
-	google.golang.org/genai v1.82.0
+	google.golang.org/genai v1.85.0
 )
 
 require (
