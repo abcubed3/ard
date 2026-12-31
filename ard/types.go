@@ -1,10 +1,5 @@
-// Package ard implements the Agentic Resource Discovery (ARD v1.0) Go SDK:
-// manifest types, RFC 8785 JSON Canonicalization Scheme (JCS), Appendix C
-// domain-anchored URNs, W3C did:web document generation, closed-schema
-// trustManifests ES256 signing & verification, conformance validation,
-// hybrid lexical/vector registry search/explore/list, 5-mechanism open-web
-// crawler, bounded auto federation, enterprise private/hybrid policy engine,
-// and signed change-detection watch events.
+// Core ARD v1.0 manifest, entry, trust manifest, MCP card, and DID document types.
+
 package ard
 
 import (

@@ -44,6 +44,13 @@ ard crawl example.com
 ard search --registry https://registry.example/v1/search "espresso coffee"
 ```
 
+## Testing & Fuzzing
+
+```sh
+go test -race ./...
+go test -fuzz=FuzzValidateManifest -fuzztime=10s .
+```
+
 ## License
 
 Apache License 2.0 — see [LICENSE](./LICENSE).

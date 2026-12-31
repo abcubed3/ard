@@ -523,3 +523,89 @@ func TestAutoFederationReconciliationAndTraceSanitization(t *testing.T) {
 		t.Fatalf("expected circuit breaker to skip failing peer, hits jumped from %d to %d", hitsBefore, failHits.Load())
 	}
 }
+
+func TestCrawlerAttestorHelpersAndDuplicateMerge(t *testing.T) {
+	ctx := context.Background()
+	attPriv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("GenerateKey: %v", err)
+	}
+	entry := Entry{
+		Identifier:            "urn:air:127.0.0.1:store/main",
+		DisplayName:           "Local Test Store",
+		Type:                  MediaTypeMCPServerCard,
+		URL:                   "https://127.0.0.1" + WellKnownMCPServerCardPath,
+		Version:               "1.0.0",
+		RepresentativeQueries: []string{"buy test item", "shop local store"},
+	}
+	manifestBytes, _ := MarshalCanonical(Manifest{SpecVersion: SpecVersion, Entries: []Entry{entry}})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == WellKnownAICatalogPath {
+			_, _ = w.Write(manifestBytes)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+
+	now := time.Now().UTC().Truncate(time.Second)
+	c := NewCrawler(CrawlerConfig{
+		AllowLoopback: true,
+		BaseURL:       srv.URL,
+		Now:           func() time.Time { return now },
+		Attestor: &EntryAttestorConfig{
+			Signer:          attPriv,
+			DID:             "did:web:auditor.example",
+			KeyID:           "did:web:auditor.example#k1",
+			TrustSchemaID:   "urn:example:schema:v1",
+			AttestationType: "urn:example:att:verified",
+			AttestationURI:  func(d string) string { return "https://auditor.example/" + d },
+			Description:     "Verified by test auditor",
+			TTL:             time.Hour,
+		},
+	})
+	res, err := c.CrawlDomain(ctx, "127.0.0.1", "")
+	if err != nil {
+		t.Fatalf("CrawlDomain: %v", err)
+	}
+	if len(res.Entries) != 1 || len(res.Entries[0].Entry.TrustManifests) != 1 {
+		t.Fatalf("expected 1 entry with 1 attestation manifest, got %+v", res.Entries)
+	}
+	tm := res.Entries[0].Entry.TrustManifests[0]
+	if err := VerifyTrustManifest(tm, &attPriv.PublicKey, now); err != nil {
+		t.Fatalf("attached attestation failed VerifyTrustManifest: %v", err)
+	}
+
+	// parseARDDNSTXT edge cases.
+	if got := parseARDDNSTXT(`v=ARD1; url="/dns/ard.json"`); got != "/dns/ard.json" {
+		t.Fatalf("parseARDDNSTXT quoted = %q", got)
+	}
+	if got := parseARDDNSTXT("v=ard1; other=1"); got != "" {
+		t.Fatalf("parseARDDNSTXT missing url = %q, want empty", got)
+	}
+	if got := parseARDDNSTXT("v=spf1 include:_spf.google.com"); got != "" {
+		t.Fatalf("parseARDDNSTXT non-ard = %q, want empty", got)
+	}
+
+	// resolveRelativeURL edge cases.
+	if got := resolveRelativeURL("https://a.example/dir/index.json", "https://b.example/abs.json"); got != "https://b.example/abs.json" {
+		t.Fatalf("resolveRelativeURL absolute = %q", got)
+	}
+	if got := resolveRelativeURL("https://a.example/dir/index.json", "/root.json"); got != "https://a.example/root.json" {
+		t.Fatalf("resolveRelativeURL root-rel = %q", got)
+	}
+	if got := resolveRelativeURL("://bad", "rel.json"); got != "rel.json" {
+		t.Fatalf("resolveRelativeURL invalid base = %q", got)
+	}
+
+	// pickPreferredDuplicate keeps highest score and merges unique TrustManifests.
+	tm1 := TrustManifest{Contributor: "did:web:a.example", Signature: &TrustSignature{JWS: "s1"}}
+	tm2 := TrustManifest{Contributor: "did:web:b.example", Signature: &TrustSignature{JWS: "s2"}}
+	best := pickPreferredDuplicate([]SearchResultItem{
+		{Entry: Entry{Identifier: "urn:air:a.example:x", TrustManifests: []TrustManifest{tm1}}, Score: 50, Source: "local"},
+		{Entry: Entry{Identifier: "urn:air:a.example:x", TrustManifests: []TrustManifest{tm1, tm2}}, Score: 85, Source: "peer"},
+	})
+	if best.Score != 85 || best.Source != "peer" || len(best.Entry.TrustManifests) != 2 {
+		t.Fatalf("unexpected pickPreferredDuplicate result: %+v", best)
+	}
+}
