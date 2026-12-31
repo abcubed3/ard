@@ -264,16 +264,16 @@ type PreflightCheck struct {
 // DomainPreflightReport is returned by GET/POST /ard/v1/preflight and the
 // preflight(domain) MCP tool, and rendered on buyrail.ai/ard-check.
 type DomainPreflightReport struct {
-	Domain           string            `json:"domain"`
-	BaseURL          string            `json:"baseUrl"`
-	ReadinessScore   int               `json:"readinessScore"`
-	Grade            string            `json:"grade"`
-	DiscoveryMethod  string            `json:"discoveryMethod,omitempty"`
-	Checks           []PreflightCheck  `json:"checks"`
-	Conformance      *ConformanceReport `json:"conformance,omitempty"`
+	Domain           string                  `json:"domain"`
+	BaseURL          string                  `json:"baseUrl"`
+	ReadinessScore   int                     `json:"readinessScore"`
+	Grade            string                  `json:"grade"`
+	DiscoveryMethod  string                  `json:"discoveryMethod,omitempty"`
+	Checks           []PreflightCheck        `json:"checks"`
+	Conformance      *ConformanceReport      `json:"conformance,omitempty"`
 	TrustSummary     TrustVerificationResult `json:"trustSummary"`
-	RemediationSteps []string          `json:"remediationSteps"`
-	CheckedAt        string            `json:"checkedAt"`
+	RemediationSteps []string                `json:"remediationSteps"`
+	CheckedAt        string                  `json:"checkedAt"`
 }
 
 // PreflightProbe defines an optional vertical-specific probe (e.g. UCP profile)

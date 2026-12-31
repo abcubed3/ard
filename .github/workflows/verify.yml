@@ -42,6 +42,7 @@ jobs:
             echo "=== Linting and scanning $mod ==="
             (
               cd "$ROOT_DIR/$mod"
+              golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
               golangci-lint run -c "$ROOT_DIR/.golangci.yml" ./...
               govulncheck ./...
             )
@@ -91,7 +92,7 @@ jobs:
       - name: Run samples race tests and lint (GOWORK=off)
         run: |
           set -euo pipefail
-          (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
+          (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
 
       - name: Build in-browser Go WASM demo and verify sync
         run: |
