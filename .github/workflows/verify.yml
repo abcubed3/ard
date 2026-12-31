@@ -60,12 +60,17 @@ jobs:
             echo "=== Linting and scanning $mod ==="
             (
               cd "$ROOT_DIR/$mod"
+              golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
               golangci-lint run -c "$ROOT_DIR/.golangci.yml" ./...
               govulncheck ./...
             )
           done
           echo "=== Linting ./samples (GOWORK=off) ==="
-          (cd "$ROOT_DIR/samples" && GOWORK=off golangci-lint run -c "$ROOT_DIR/.golangci.yml" ./...)
+          (
+            cd "$ROOT_DIR/samples"
+            GOWORK=off golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
+            GOWORK=off golangci-lint run -c "$ROOT_DIR/.golangci.yml" ./...
+          )
 
       - name: Check changelog, standalone invariants, and demo sync
         run: |
