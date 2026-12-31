@@ -27,6 +27,7 @@ type RegistryError struct {
 	Message   string `json:"message"`
 }
 
+// Error formats the RegistryError as "<errorCode>: <message>".
 func (e *RegistryError) Error() string {
 	return fmt.Sprintf("%s: %s", e.ErrorCode, e.Message)
 }

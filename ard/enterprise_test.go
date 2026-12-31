@@ -283,3 +283,52 @@ func TestWatchDiffAndSigning(t *testing.T) {
 		t.Fatal("expected VerifyWatchHMAC to reject wrong secret")
 	}
 }
+
+func TestEnterpriseHelpers(t *testing.T) {
+	if got := mergeFilters(nil, nil); got != nil {
+		t.Fatalf("mergeFilters(nil, nil) = %v, want nil", got)
+	}
+	merged := mergeFilters(map[string]any{"a": "1", "b": "2"}, map[string]any{"b": "override", "c": "3"})
+	if merged["a"] != "1" || merged["b"] != "override" || merged["c"] != "3" {
+		t.Fatalf("unexpected merged filters: %v", merged)
+	}
+
+	// EntryHasAttestation: empty, TrustManifest match (case-insensitive), extension []string and []any, miss.
+	if !EntryHasAttestation(Entry{}, "   ") {
+		t.Fatal("empty attType should match")
+	}
+	tmEntry := Entry{
+		TrustManifests: []TrustManifest{{Attestations: []TrustAttestation{{Type: "urn:att:SOC2"}}}},
+	}
+	if !EntryHasAttestation(tmEntry, "urn:att:soc2") {
+		t.Fatal("expected TrustManifest attestation match")
+	}
+	strExt := Entry{Extensions: map[string]any{"buyrail:verifiedAttestations": []string{"ISO27001"}}}
+	if !EntryHasAttestation(strExt, "iso27001") {
+		t.Fatal("expected []string extension attestation match")
+	}
+	anyExt := Entry{Extensions: map[string]any{"buyrail:verifiedAttestations": []any{"pci-dss"}}}
+	if !EntryHasAttestation(anyExt, "PCI-DSS") {
+		t.Fatal("expected []any extension attestation match")
+	}
+	if EntryHasAttestation(anyExt, "missing") {
+		t.Fatal("expected false for missing attestation")
+	}
+
+	// EntryDeclaredSpendMinor: nil, int64, int, float64, string/missing.
+	if _, ok := EntryDeclaredSpendMinor(Entry{}); ok {
+		t.Fatal("expected false for nil extensions")
+	}
+	if got, ok := EntryDeclaredSpendMinor(Entry{Extensions: map[string]any{"ent:unitPriceMinor": int64(500)}}); !ok || got != 500 {
+		t.Fatalf("int64 spend = (%d, %v), want (500, true)", got, ok)
+	}
+	if got, ok := EntryDeclaredSpendMinor(Entry{Extensions: map[string]any{"ucp:maxOrderMinor": 250}}); !ok || got != 250 {
+		t.Fatalf("int spend = (%d, %v), want (250, true)", got, ok)
+	}
+	if got, ok := EntryDeclaredSpendMinor(Entry{Extensions: map[string]any{"ent:spendTierMinor": float64(999)}}); !ok || got != 999 {
+		t.Fatalf("float64 spend = (%d, %v), want (999, true)", got, ok)
+	}
+	if _, ok := EntryDeclaredSpendMinor(Entry{Extensions: map[string]any{"ent:unitPriceMinor": "not-a-number"}}); ok {
+		t.Fatal("expected false for string spend")
+	}
+}
