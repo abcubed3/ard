@@ -68,6 +68,7 @@ task check:ci
 | Command | What It Checks |
 | --- | --- |
 | `task test` | `go test -race ./ard/... ./tools/...` |
+| `task check:fmt` | Check Go formatting (`golangci-lint fmt --diff`) across `./ard`, `./tools`, and `./samples` |
 | `golangci-lint` (`ard/`, `tools/`) | Lint workspace modules against `.golangci.yml` |
 | `task check:vuln` | `govulncheck ./...` across `./ard` and `./tools` |
 | `task check:docs` | README alignment, `ard/doc.go` links, and runnable GoDoc `Example*` tests |
@@ -75,7 +76,7 @@ task check:ci
 | `task check:demo-a11y` | `./scripts/check-demo-a11y-sync.sh` (demo CSS/JS mirror sync) |
 | `task check:standalone` | Standalone `GOWORK=off` isolation, hygiene, and tests for `ard/` |
 | `task check:gorelease` | `gorelease` API compatibility checks on `ard.abcubed3.dev` |
-| `task check:samples` | `GOWORK=off` race tests and `golangci-lint` in `samples/`, plus `node --test samples/web_security_test.mjs` |
+| `task check:samples` | `GOWORK=off` race tests, `golangci-lint fmt/run`, and `govulncheck` in `samples/`, plus `node --test samples/web_security_test.mjs` |
 | `task check:site-js` | `node --check` on `site/ard/script.js`, `site/ard/webmcp.js`, and `site/ard/demo/app.js` |
 | `task check:fuzz` | Bounded Go fuzz targets across workspace modules (`FUZZTIME=15s` by default) |
 
