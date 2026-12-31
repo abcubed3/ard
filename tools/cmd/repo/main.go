@@ -317,7 +317,7 @@ func reorderFlags(args []string) []string {
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if a == "--" {
-			pos = append(pos, args[i:]...)
+			pos = append(pos, args[i:]...) //nolint:gosec // loop condition guarantees i < len(args)
 			break
 		}
 		if strings.HasPrefix(a, "-") && a != "-" {
