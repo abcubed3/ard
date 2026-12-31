@@ -2,3 +2,7 @@
 bin/
 *.test
 coverage.out
+
+# Built Go WebAssembly demo artifacts (rebuilt via task site:wasm / CI)
+site/*/demo/*.wasm
+site/*/demo/wasm_exec.js

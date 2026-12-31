@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARD Search Studio — Discovery, Verification &amp; Federation</title>
+    <link rel="stylesheet" href="./demo-a11y.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to interactive studio</a>
+    <header class="topbar" id="topbar" data-surface="dark">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ard<span class="brand-slash">/</span>search</span>
+          <span class="chip chip-coral">ARD v1.0 · Crawl · Trust · Federation</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill"><i id="conn-dot"></i><span id="conn-label" role="status" aria-live="polite" aria-atomic="true">Connecting SSE…</span></span>
+          <span class="chip" id="llm-chip">LLM: mock</span>
+          <button type="button" class="btn-ghost" id="btn-reset">Reset Session</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio" id="main" tabindex="-1">
+      <h1 class="sr-only">ARD Search Studio — Agentic Resource Discovery Interactive Demo</h1>
+      <section class="pane pane-left">
+        <div class="card policy-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">ENTERPRISE HYBRID &amp; FEDERATION POLICY</span>
+              <h2>Governance &amp; Trust Guard</h2>
+            </div>
+            <span class="badge" id="policy-badge" role="status" aria-live="polite" aria-atomic="true">cap $100.00</span>
+          </div>
+
+          <fieldset class="fed-fieldset">
+            <legend class="eyebrow">FEDERATION MODE (§5.4 / §5.5)</legend>
+            <div class="fed-options">
+              <label class="fed-pill"><input type="radio" name="federation" value="auto" checked /> auto</label>
+              <label class="fed-pill"><input type="radio" name="federation" value="referrals" /> referrals</label>
+              <label class="fed-pill"><input type="radio" name="federation" value="none" /> none</label>
+            </div>
+          </fieldset>
+
+          <div class="meter-labels">
+            <label for="spend-slider">Max unit spend guardrail</label>
+            <strong id="spend-limit">$100.00</strong>
+          </div>
+          <input type="range" id="spend-slider" min="2000" max="20000" step="500" value="10000" class="budget-slider" aria-label="Maximum unit spend guardrail" />
+
+          <div class="perk-toggles">
+            <label class="perk-pill"><input type="checkbox" id="toggle-pub-verified" checked /> Require Publisher Verified (§4.5.1)</label>
+            <label class="perk-pill"><input type="checkbox" id="toggle-soc2" /> Require <code>SOC2-Type2</code></label>
+            <label class="perk-pill"><input type="checkbox" id="toggle-hybrid" checked /> Private + Public Hybrid</label>
+          </div>
+        </div>
+
+        <div class="card chat-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">GOOGLE ADK FOR GO · ARD v1.0 AGENT</span>
+              <h2>ARD Discovery Chat</h2>
+            </div>
+          </div>
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-prompt="Crawl &amp; Verify 3 Domains">Crawl &amp; Verify 3 Domains</button>
+            <button type="button" class="prompt-chip" data-prompt='Search "espresso coffee" (Federated)'>Search &quot;espresso coffee&quot;</button>
+            <button type="button" class="prompt-chip" data-prompt="Run Preflight &amp; Conformance">Run Preflight &amp; Conformance</button>
+            <button type="button" class="prompt-chip" data-prompt="Explore Facets &amp; Watch Diff">Explore Facets &amp; Watch Diff</button>
+          </div>
+          <div class="chat-log" id="chat-log" aria-live="polite">
+            <div class="msg msg-agent">
+              <small>ARD SEARCH STUDIO</small>
+              <p>Connected to <strong>3 live ARD v1.0 publisher domains</strong> (HTTP <code>Link</code> header, nested <code>/.well-known/ai-catalog.json</code>, and <code>robots.txt</code> <code>Agentmap:</code>) plus a <strong>federated peer registry</strong> and a <strong>private org corpus</strong>. Click a scenario chip above to start.</p>
+            </div>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" placeholder='Try: Search "security code review" or Crawl 3 domains…' aria-label="Message the ARD search agent" required />
+            <button type="submit" class="btn-coral" id="chat-submit">Send →</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="pane pane-right">
+        <div class="card domains-card" data-surface="dark">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">5-MECHANISM OPEN-WEB DISCOVERY · §4.5.1 TRUST</span>
+              <h2>Discovered ARD Domain Network</h2>
+            </div>
+            <button type="button" class="btn-outline" id="btn-crawl">Crawl All 3 Domains</button>
+          </div>
+          <div class="domain-grid" id="domain-grid"></div>
+        </div>
+
+        <div class="card inspector-card">
+          <div class="tabs" role="tablist" aria-label="ARD search inspector views">
+            <button type="button" class="tab is-active" id="tab-btn-results" data-tab="results" role="tab" aria-selected="true" aria-controls="tab-results" tabindex="0">Search &amp; Facets</button>
+            <button type="button" class="tab" id="tab-btn-preflight" data-tab="preflight" role="tab" aria-selected="false" aria-controls="tab-preflight" tabindex="-1">Preflight &amp; Trust</button>
+            <button type="button" class="tab" id="tab-btn-wire" data-tab="wire" role="tab" aria-selected="false" aria-controls="tab-wire" tabindex="-1">Live Wire Feed</button>
+          </div>
+
+          <div class="tab-panel is-active" id="tab-results" role="tabpanel" aria-labelledby="tab-btn-results">
+            <div id="results-root" class="empty-state">Run <strong>Search &quot;espresso coffee&quot;</strong> to inspect hybrid RRF ranking, §4.6 federated version reconciliation, and <code>Explore</code> facet buckets.</div>
+          </div>
+
+          <div class="tab-panel" id="tab-preflight" role="tabpanel" aria-labelledby="tab-btn-preflight" hidden>
+            <div id="preflight-root" class="empty-state">Run <strong>Preflight &amp; Conformance</strong> to inspect readiness scores, §D.1/§D.2 conformance findings, rejected squatted URNs, and signed <code>WatchEvent</code> diffs.</div>
+          </div>
+
+          <div class="tab-panel" id="tab-wire" role="tabpanel" aria-labelledby="tab-btn-wire" hidden>
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="sr-only" id="status-region" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="sr-only" id="alert-region" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

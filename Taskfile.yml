@@ -1,0 +1,204 @@
+version: '3'
+
+vars:
+  REMOTE: '{{.REMOTE | default "origin"}}'
+  GOPROXY_PUBLIC: '{{.GOPROXY_PUBLIC | default "https://proxy.golang.org"}}'
+  VERSION: '{{.VERSION | default ""}}'
+  AUTO: '{{.AUTO | default "false"}}'
+
+tasks:
+  default:
+    desc: List available repository tasks
+    silent: true
+    cmds:
+      - task --list
+
+  test:
+    desc: Run race tests across ./ard and ./tools workspace modules
+    cmds:
+      - go test -race ./ard/... ./tools/...
+
+  # --- Versioning & Changelog ---
+
+  version:show:
+    desc: Show current derived version, auto-inferred next version, CHANGELOG.md, and latest tags
+    cmds:
+      - go run ./tools/cmd/repo version show
+
+  version:next:
+    desc: 'Print next release version (BUMP=auto|patch|minor|major, FROM=<ref>)'
+    vars:
+      BUMP: '{{.BUMP | default "auto"}}'
+      FROM: '{{.FROM | default ""}}'
+    cmds:
+      - go run ./tools/cmd/repo version next --bump "{{.BUMP}}"{{if .FROM}} --from "{{.FROM}}"{{end}}
+
+  version:sync:
+    desc: 'Sync README.md, ard/README.md, site/ard/, samples/go.mod, and SECURITY.md to VERSION'
+    cmds:
+      - go run ./tools/cmd/repo version sync {{.VERSION}}
+
+  changelog:add:
+    desc: 'Generate and prepend CHANGELOG.md section (BUMP=auto|patch|minor|major, AUTO=true, FROM=<ref>, DRY_RUN=true)'
+    interactive: true
+    vars:
+      BUMP: '{{.BUMP | default ""}}'
+      FROM: '{{.FROM | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    cmds:
+      - go run ./tools/cmd/repo changelog add{{if .BUMP}} --bump "{{.BUMP}}"{{end}}{{if eq .AUTO "true"}} --auto{{end}}{{if .FROM}} --from "{{.FROM}}"{{end}}{{if eq .DRY_RUN "true"}} --dry-run{{end}} {{.VERSION}}
+
+  # --- Verification & Quality Checks ---
+
+  check:changelog:
+    desc: Validate CHANGELOG.md structure, ISO dates, target version coverage, and docs links
+    cmds:
+      - go run ./tools/cmd/repo check changelog {{.VERSION}}
+
+  check:docs:
+    desc: Check README alignment, ard/doc.go links, and runnable GoDoc Example* tests
+    cmds:
+      - go run ./tools/cmd/repo check standalone --check-docs
+
+  check:standalone:
+    desc: Verify standalone GOWORK=off isolation, hygiene, and tests for ard/
+    cmds:
+      - go run ./tools/cmd/repo check standalone{{if .VERSION}} --version "{{.VERSION}}"{{end}}
+
+  check:gorelease:
+    desc: Run gorelease API compatibility checks on ard.abcubed3.dev
+    cmds:
+      - go run ./tools/cmd/repo check gorelease {{.VERSION}}
+
+  check:fuzz:
+    desc: 'Discover and run all Go fuzz targets across workspace modules (FUZZTIME=15s)'
+    vars:
+      FUZZTIME: '{{.FUZZTIME | default "15s"}}'
+    cmds:
+      - go run ./tools/cmd/repo check fuzz --fuzztime "{{.FUZZTIME}}"
+
+  # --- Tagging & Release Pipeline ---
+
+  tag:list:
+    desc: List existing semver tags across root and ard/
+    cmds:
+      - go run ./tools/cmd/repo tag list
+
+  tag:add:
+    desc: 'Create tag(s) (MOD=all|ard|root, PUSH=true, AUTO=true, REV=<revset>)'
+    interactive: true
+    vars:
+      MOD: '{{.MOD | default "all"}}'
+      PUSH: '{{.PUSH | default "false"}}'
+      REV: '{{.REV | default ""}}'
+    env:
+      RELEASE_REMOTE: '{{.REMOTE}}'
+    cmds:
+      - go run ./tools/cmd/repo tag add --mod "{{.MOD}}"{{if .REV}} --rev "{{.REV}}"{{end}}{{if eq .PUSH "true"}} --push{{end}}{{if eq .AUTO "true"}} --auto{{end}} {{.VERSION}}
+
+  release:verify:
+    desc: Run full pre-release verification (tests, lint, standalone, gorelease, samples, fuzz)
+    vars:
+      FUZZTIME: '{{.FUZZTIME | default "15s"}}'
+    cmds:
+      - go test -race ./ard/... ./tools/...
+      - (cd ard && golangci-lint run -c ../.golangci.yml ./...)
+      - (cd tools && golangci-lint run -c ../.golangci.yml ./...)
+      - task: check:standalone
+      - task: check:gorelease
+      - task: check:samples
+      - task: check:fuzz
+        vars:
+          FUZZTIME: '{{.FUZZTIME}}'
+
+  release:prepare:
+    desc: 'Prepare release metadata & verify (BUMP=auto|patch|minor|major, AUTO=true, COMMIT=true, DRY_RUN=true)'
+    interactive: true
+    vars:
+      BUMP: '{{.BUMP | default ""}}'
+      COMMIT: '{{.COMMIT | default "false"}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    cmds:
+      - go run ./tools/cmd/repo release prepare{{if .BUMP}} --bump "{{.BUMP}}"{{end}}{{if eq .AUTO "true"}} --auto{{end}}{{if eq .COMMIT "true"}} --commit{{end}}{{if eq .DRY_RUN "true"}} --dry-run{{end}} {{.VERSION}}
+
+  release:notes:
+    desc: 'Extract CHANGELOG.md notes (WITH_MODULES=true)'
+    silent: true
+    vars:
+      WITH_MODULES: '{{.WITH_MODULES | default "false"}}'
+    cmds:
+      - go run ./tools/cmd/repo release notes{{if eq .WITH_MODULES "true"}} --with-modules{{end}} {{.VERSION}}
+
+  release:smoke:
+    desc: External GOWORK=off go get smoke test against proxy.golang.org
+    env:
+      GOPROXY_PUBLIC: '{{.GOPROXY_PUBLIC}}'
+    cmds:
+      - go run ./tools/cmd/repo release smoke {{.VERSION}}
+
+  release:github:
+    desc: 'Create GitHub Release (AUTO=true, DRAFT=true, PRERELEASE=true)'
+    interactive: true
+    vars:
+      DRAFT: '{{.DRAFT | default "false"}}'
+      PRERELEASE: '{{.PRERELEASE | default "false"}}'
+    env:
+      RELEASE_REMOTE: '{{.REMOTE}}'
+    cmds:
+      - go run ./tools/cmd/repo release github-release{{if eq .AUTO "true"}} --auto{{end}}{{if eq .DRAFT "true"}} --draft{{end}}{{if eq .PRERELEASE "true"}} --prerelease{{end}} {{.VERSION}}
+
+  release:workflow:
+    desc: 'Dispatch release.yml via gh CLI (MODE=direct|pr-gated|prepare-pr, RESUME=true, VERSION=v0.x.y)'
+    vars:
+      MODE: '{{.MODE | default "direct"}}'
+      RESUME: '{{.RESUME | default "false"}}'
+    prompt: 'Dispatch release.yml (mode={{.MODE}}, resume={{.RESUME}})?'
+    cmds:
+      - |
+        set -euo pipefail
+        args=(workflow run release.yml -f mode="{{.MODE}}" -f resume="{{.RESUME}}")
+        if [ -n "{{.VERSION}}" ]; then
+          go run ./tools/cmd/repo release notes "{{.VERSION}}" >/dev/null
+          args+=(-f version="{{.VERSION}}")
+        fi
+        gh "${args[@]}"
+        echo "Dispatched release.yml (mode={{.MODE}}, resume={{.RESUME}}). Track with: gh run watch"
+
+  release:publish:
+    desc: 'Publish ard/vX.Y.Z + vX.Y.Z tags, poll Go proxy, smoke test, and create GitHub Release'
+    interactive: true
+    vars:
+      PR_MODE: '{{.PR_MODE | default "false"}}'
+      RESUME: '{{.RESUME | default "false"}}'
+      DRAFT: '{{.DRAFT | default "false"}}'
+      PRERELEASE: '{{.PRERELEASE | default "false"}}'
+      SKIP_PREFLIGHT: '{{.SKIP_PREFLIGHT | default "false"}}'
+      SKIP_SMOKE: '{{.SKIP_SMOKE | default "false"}}'
+    env:
+      RELEASE_REMOTE: '{{.REMOTE}}'
+      GOPROXY_PUBLIC: '{{.GOPROXY_PUBLIC}}'
+    cmds:
+      - go run ./tools/cmd/repo release publish --github-release{{if eq .AUTO "true"}} --auto{{end}}{{if eq .PR_MODE "true"}} --pr-mode{{end}}{{if eq .RESUME "true"}} --resume{{end}}{{if eq .DRAFT "true"}} --draft{{end}}{{if eq .PRERELEASE "true"}} --prerelease{{end}}{{if eq .SKIP_PREFLIGHT "true"}} --skip-preflight{{end}}{{if eq .SKIP_SMOKE "true"}} --skip-smoke{{end}} {{.VERSION}}
+
+  # --- Interactive Go ADK Samples & Site WASM ---
+
+  sample:ard:
+    desc: Run ARD Search Studio sample (http://127.0.0.1:8091)
+    cmds:
+      - (cd samples && GOWORK=off go run ./ard-search)
+
+  check:samples:
+    desc: Run race tests, golangci-lint, and web security tests across standalone samples/
+    cmds:
+      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
+      - node --test samples/web_security_test.mjs
+
+  site:wasm:
+    desc: Build lean Go WASM interactive demo into site/ard/demo
+    cmds:
+      - ./scripts/build-site-wasm.sh
+
+  check:demo-a11y:
+    desc: Verify demo-a11y.css, styles.css, and app.js sync across samples and site
+    cmds:
+      - ./scripts/check-demo-a11y-sync.sh

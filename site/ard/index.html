@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="go-import" content="ard.abcubed3.dev git https://github.com/abcubed3/ard ard" />
+    <meta name="go-source"
+      content="ard.abcubed3.dev https://github.com/abcubed3/ard/tree/main/ard https://github.com/abcubed3/ard/tree/main/ard{/dir} https://github.com/abcubed3/ard/blob/main/ard{/dir}/{file}#L{line}" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f3ef">
+    <meta name="description" content="Zero-dependency Go 1.27 SDK and CLI for Agentic Resource Discovery (ARD v1.0): 5-mechanism crawling, did:web ES256 verification, hybrid RRF search, federation, and enterprise governance.">
+    <title>ARD for Go — Agentic Resource Discovery v1.0, in code</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./script.js" defer></script>
+    <script src="./webmcp.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="nav-shell">
+        <a class="brand" href="#" aria-label="ARD Go home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ard<span class="brand-slash">/</span>go</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+          <span class="sr-only">Toggle navigation</span><span></span><span></span>
+        </button>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#journey">Discovery flow</a>
+          <a href="#production">Governance</a>
+          <a href="#live-demo">Live demo</a>
+          <a class="nav-cta" href="#get-started">Get started <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-grid section-shell">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> AGENTIC RESOURCE DISCOVERY <span class="eyebrow-version">ARD v1.0</span></div>
+            <h1>Agents,<br>discovered.<br><span>Verified.</span></h1>
+            <p class="hero-lede">A zero-dependency Go 1.27 SDK and CLI for the complete ARD v1.0 lifecycle—from crawling open-web manifests and enforcing <code>did:web</code> trust to hybrid RRF search, bounded federation, and signed watch events.</p>
+            <div class="hero-actions">
+              <a class="button button-coral" href="#get-started">Start building <span aria-hidden="true">↗</span></a>
+              <a class="hero-source" href="https://github.com/abcubed3/ard" target="_blank" rel="noreferrer">Explore ard.abcubed3.dev <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="hero-facts" role="region" aria-label="ARD SDK highlights">
+              <span><i aria-hidden="true"></i> Go 1.27 · Zero deps</span><span>ARD v1.0 · RFC 8785 JCS</span><span>ES256 JWS · did:web</span>
+            </div>
+          </div>
+
+          <div class="conversation-card" role="region" aria-label="ARD discovery and verification pipeline">
+            <div class="conversation-top"><span>ARD / DISCOVERY PIPELINE</span><span class="session-state"><i aria-hidden="true"></i> VERIFIED</span></div>
+            <div class="conversation-meta"><span>OPEN-WEB PUBLISHER</span><span class="meta-line"></span><span>FEDERATED REGISTRY</span></div>
+            <div class="conversation-head"><div><small>SPECIFICATION</small><strong>ARD v1.0</strong></div><span class="version-chip">JCS + ES256</span></div>
+            <div class="message-list">
+              <article class="message message-agent">
+                <span class="message-icon" aria-hidden="true">1</span><div><small>CRAWLER → DOMAIN</small><strong>Discover across 5 ARD mechanisms</strong><p>Link header · HTML · /.well-known/* · robots.txt · DNS TXT</p></div><span class="message-status">01</span>
+              </article>
+              <div class="message-link"><span></span><small>/.well-known/ai-catalog.json · depth ≤ 4</small></div>
+              <article class="message message-merchant">
+                <span class="message-icon" aria-hidden="true">2</span><div><small>TRUST VERIFIER (§4.5.1)</small><strong>Bind authority &amp; verify signatures</strong><p>urn:air: exact A-label · did:web · closed trustManifests[]</p></div><span class="message-status">02</span>
+              </article>
+              <div class="message-link"><span></span><small>RRF search · traceparent · federation=none</small></div>
+              <article class="message message-checkout">
+                <span class="message-icon" aria-hidden="true">✓</span><div><small>REGISTRY &amp; FEDERATION (§5.3–5.5)</small><strong>Rank, reconcile &amp; govern results</strong><p>Hybrid RRF · SemVer §4.6 · JSON-LD · HybridPolicy</p></div><span class="message-status">03</span>
+              </article>
+            </div>
+            <div class="conversation-bottom"><span>SSRF-SAFE</span><span>CONFORMANCE §D.1/§D.2</span><span>ZERO DEPS</span></div>
+            <div class="conversation-orbit orbit-a" aria-hidden="true"></div><div class="conversation-orbit orbit-b" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="hero-bottomline"><div class="section-shell"><span>ONE STANDARD. AGENTS, TOOLS, AND REGISTRIES IN SYNC.</span><span class="bottomline-rule"></span><a href="#journey">Follow an ARD crawl <span aria-hidden="true">↓</span></a></div></div>
+      </section>
+
+      <section class="signal-strip" aria-label="ARD Go SDK highlights">
+        <div class="section-shell signal-grid">
+          <div class="signal-lead"><span class="section-index">01 / THE TOOLKIT</span><strong>Spec-complete. Zero dependencies.</strong></div>
+          <div class="signal-item"><span>01</span><strong>Crawl</strong><small>All 5 §5.1 mechanisms</small></div>
+          <div class="signal-item"><span>02</span><strong>Verify</strong><small>did:web &amp; anti-squatting</small></div>
+          <div class="signal-item"><span>03</span><strong>Search</strong><small>Hybrid RRF &amp; federation</small></div>
+        </div>
+      </section>
+
+      <section class="capabilities section-shell" id="capabilities">
+        <div class="section-heading">
+          <div><span class="section-index">02 / WHAT YOU CAN BUILD</span><h2>From open-web crawl<br><span>to governed registry.</span></h2></div>
+          <p>Everything needed to publish, validate, verify, index, federate, and monitor ARD v1.0 resources in pure Go standard library code.</p>
+        </div>
+        <div class="capability-grid">
+          <a class="capability-card card-featured" href="https://github.com/abcubed3/ard/blob/main/ard/types.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>types.go · jcs.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">01</span>
+            <h3>Manifests &amp; RFC 8785 JCS</h3>
+            <p>Typed <code>Manifest</code>, <code>Entry</code>, <code>DIDDocument</code>, and <code>MCPServerCard</code> models with canonical JSON serialization and SHA-256 digests.</p>
+            <span class="capability-link">Core spec &amp; JCS <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/urn.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>urn.go · jws.go · signing.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">02</span>
+            <h3>Identity &amp; ES256 Trust</h3>
+            <p>Strict Appendix C <code>urn:air:</code> parsing, exact ASCII A-label authority binding, ES256 JWS sign/verify, and <code>did:web</code> verification.</p>
+            <span class="capability-link">Signing &amp; anti-squatting <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/crawler.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>crawler.go · safehttp.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">03</span>
+            <h3>5-Mechanism Crawler</h3>
+            <p>SSRF-safe discovery via <code>Link</code> header, HTML <code>&lt;link&gt;</code>, dual <code>/.well-known/*</code>, <code>robots.txt</code> <code>Agentmap:</code>, and DNS TXT with depth-4 traversal.</p>
+            <span class="capability-link">Open-web crawler <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/registry.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>registry.go · filter.go · ebnf.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">04</span>
+            <h3>Hybrid Search &amp; Facets</h3>
+            <p><code>RegistryService</code> with lexical + vector RRF ranking, SemVer §4.6 collapsing, cross-prefix JSON-LD filters, faceted <code>Explore</code>, and EBNF listing.</p>
+            <span class="capability-link">Registry engine <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/federation.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>federation.go · versions.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">05</span>
+            <h3>Bounded Peer Federation</h3>
+            <p>Concurrent ≤ 1500ms peer fan-out with circuit breakers, sanitized W3C <code>traceparent</code> headers, loop guards, and §4.6 reconciliation.</p>
+            <span class="capability-link">Federation client <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="capability-card" href="https://github.com/abcubed3/ard/blob/main/ard/enterprise.go" target="_blank" rel="noreferrer">
+            <span class="capability-top"><span>enterprise.go · watch.go</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+            <span class="capability-glyph" aria-hidden="true">06</span>
+            <h3>Enterprise Policy &amp; Watch</h3>
+            <p>Private/public <code>HybridPolicy</code> guardrails, custom <code>OrgTaxonomy</code> contexts, canonical entry diffs, and ES256/HMAC-signed watch events.</p>
+            <span class="capability-link">Governance &amp; watch <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+        <div class="capabilities-foot"><span>MORE IN THE MODULE</span><a href="https://github.com/abcubed3/ard/blob/main/ard/conformance.go" target="_blank" rel="noreferrer">Conformance §D.1/§D.2</a><span aria-hidden="true">·</span><a href="https://github.com/abcubed3/ard/blob/main/ard/trust_verifier.go" target="_blank" rel="noreferrer">Preflight scorer</a><span aria-hidden="true">·</span><a href="https://github.com/abcubed3/ard/blob/main/ard/embeddings.go" target="_blank" rel="noreferrer">Local hash embeddings</a><span aria-hidden="true">·</span><a href="https://github.com/abcubed3/ard/blob/main/ard/cmd/ard/main.go" target="_blank" rel="noreferrer">ARD CLI</a></div>
+      </section>
+
+      <section class="journey-section" id="journey">
+        <div class="section-shell">
+          <div class="section-heading journey-heading">
+            <div><span class="section-index">03 / AN ARD PIPELINE</span><h2>Domain discovery to search.<br><span>In four clear steps.</span></h2></div>
+            <p>Every stage enforces strict RFC and ARD v1.0 invariants while exposing clean hooks for storage, embeddings, and custom probes.</p>
+          </div>
+          <div class="journey-track">
+            <article class="journey-step"><span class="journey-number">01</span><span class="journey-node" aria-hidden="true">⌕</span><span class="journey-tag">DISCOVER</span><h3>Crawl manifests</h3><p>Probe all 5 §5.1 discovery mechanisms in priority order with ETag 304 caching and cycle-safe depth-4 recursion.</p><a href="https://github.com/abcubed3/ard/blob/main/ard/crawler.go" target="_blank" rel="noreferrer">crawler.go <span aria-hidden="true">↗</span></a></article>
+            <article class="journey-step"><span class="journey-number">02</span><span class="journey-node" aria-hidden="true">◇</span><span class="journey-tag">VALIDATE</span><h3>Check conformance</h3><p>Verify RFC 8785 JCS, mutually exclusive <code>url</code>/<code>data</code>, closed <code>trustManifests[]</code>, and representative queries.</p><a href="https://github.com/abcubed3/ard/blob/main/ard/conformance.go" target="_blank" rel="noreferrer">conformance.go <span aria-hidden="true">↗</span></a></article>
+            <article class="journey-step"><span class="journey-number">03</span><span class="journey-node" aria-hidden="true">⇄</span><span class="journey-tag">VERIFY</span><h3>Enforce §4.5.1 trust</h3><p>Resolve contributor <code>did:web</code> keys, validate ES256 JWS signatures, and reject squatted cross-domain URNs.</p><a href="https://github.com/abcubed3/ard/blob/main/ard/trust_verifier.go" target="_blank" rel="noreferrer">trust_verifier.go <span aria-hidden="true">↗</span></a></article>
+            <article class="journey-step"><span class="journey-number">04</span><span class="journey-node" aria-hidden="true">✓</span><span class="journey-tag">SEARCH</span><h3>Rank &amp; federate</h3><p>Execute hybrid RRF search, merge peer registries within 1500ms, reconcile SemVer versions, and emit watch diffs.</p><a href="https://github.com/abcubed3/ard/blob/main/ard/federation.go" target="_blank" rel="noreferrer">federation.go <span aria-hidden="true">↗</span></a></article>
+          </div>
+          <div class="journey-note"><span class="note-mark" aria-hidden="true">i</span><p>Use the standalone <code>ard</code> CLI to validate manifests, score domain readiness, crawl catalogs, and query federated registries from the terminal.</p><a href="https://github.com/abcubed3/ard/blob/main/ard/cmd/ard/main.go" target="_blank" rel="noreferrer">Inspect cmd/ard <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </section>
+
+      <section class="production-section section-shell" id="production">
+        <div class="production-intro">
+          <span class="section-index">04 / BUILT FOR GOVERNANCE</span>
+          <h2>Secure by default.<br><span>Extensible by design.</span></h2>
+          <p>Run public open-web registries or private enterprise catalogs with policy-enforced attestation, taxonomy, and SSRF controls.</p>
+          <a class="text-link dark-link" href="https://github.com/abcubed3/ard/blob/main/ard/README.md" target="_blank" rel="noreferrer">Read the SDK README <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="production-list">
+          <article><span class="production-count">A</span><div><h3>SSRF-hardened outbound fetches</h3><p>Dial-time IP validation blocks loopback, private, link-local, and metadata endpoints across every redirect hop.</p></div><span class="production-code">safehttp.go</span></article>
+          <article><span class="production-count">B</span><div><h3>Exact authority binding</h3><p>Lowercase ASCII A-label matching blocks subdomain impersonation and unsigned cross-domain URN squatting.</p></div><span class="production-code">§4.5.1 trust</span></article>
+          <article><span class="production-count">C</span><div><h3>Private &amp; hybrid policy engine</h3><p>Evaluate internal org catalogs first, then gate external or peer entries on attestations, verification, and spend caps.</p></div><span class="production-code">HybridPolicy</span></article>
+          <article><span class="production-count">D</span><div><h3>Tamper-evident change detection</h3><p>Diff entries via canonical JCS SHA-256 digests and sign webhook notifications with ES256 JWS and HMAC-SHA256.</p></div><span class="production-code">watch.go</span></article>
+        </div>
+      </section>
+
+      <section class="demo-section" id="live-demo">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div><span class="section-index">05 / IN-BROWSER SANDBOX</span><h2>Three domains.<br><span>Zero servers.</span></h2></div>
+            <p>Compiled to Go WebAssembly over an in-memory <code>http.RoundTripper</code>. Crawl manifests, reject squatted URNs, run federated hybrid RRF searches, score preflights, and verify signed watch diffs right in your browser.</p>
+          </div>
+          <div class="demo-launcher" id="demo-launcher">
+            <div class="demo-preview">
+              <div class="demo-preview-copy">
+                <span class="demo-kicker">ARD SEARCH STUDIO · PURE GO WASM</span>
+                <h3>Discovery, Trust &amp; Federation Sandbox</h3>
+                <p>Explore <code>veloce.example</code> (<strong>Link header</strong>), <code>apex-tools.example</code> (<strong>nested sub-catalog + squatted URN</strong>), and <code>atlas-data.example</code> (<strong>robots.txt Agentmap</strong>) alongside a live federated peer registry and private org corpus.</p>
+                <div class="demo-actions">
+                  <button type="button" class="button button-coral" data-launch-demo="./demo/?embed=1">Launch ARD Search Studio <span aria-hidden="true">→</span></button>
+                  <a class="demo-fullscreen" href="./demo/">Open fullscreen demo <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+              <div class="demo-facts" aria-label="Sandbox capabilities">
+                <span><strong>Crawl</strong> 5 §5.1 mechanisms</span>
+                <span><strong>Trust</strong> did:web ES256 &amp; §4.5.1</span>
+                <span><strong>Search</strong> Hybrid RRF + §4.6 peers</span>
+                <span><strong>Watch</strong> JCS diff + HMAC verified</span>
+              </div>
+            </div>
+            <div class="demo-frame-wrap" id="demo-frame-wrap" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="start-section" id="get-started">
+        <div class="section-shell start-layout">
+          <div class="start-copy">
+            <span class="section-index">06 / ADD ARD TO YOUR PROJECT</span>
+            <h2>Import the Go SDK.<br><span>Or run the CLI.</span></h2>
+            <p>Zero external dependencies in both targets. Embed ARD v1.0 directly in your Go service or validate and crawl domains from your shell.</p>
+            <div class="start-links"><a href="https://pkg.go.dev/ard.abcubed3.dev" target="_blank" rel="noreferrer">Package docs <span aria-hidden="true">↗</span></a><a href="https://github.com/abcubed3/ard/tree/main/samples/ard-search" target="_blank" rel="noreferrer">ADK sample source <span aria-hidden="true">↗</span></a></div>
+          </div>
+          <div class="install-panel">
+            <div class="install-tabs" role="tablist" aria-label="Choose an install target">
+              <button class="install-tab is-active" id="tab-sdk" type="button" role="tab" aria-selected="true" aria-controls="module-panel" tabindex="0" data-module="sdk">Go SDK</button>
+              <button class="install-tab" id="tab-cli" type="button" role="tab" aria-selected="false" aria-controls="module-panel" tabindex="-1" data-module="cli">ARD CLI</button>
+            </div>
+            <div class="install-content" id="module-panel" role="tabpanel" aria-labelledby="tab-sdk" tabindex="0">
+              <div class="install-caption"><span class="terminal-dot"></span> INSTALL WITH GO</div>
+              <div class="command-row"><code id="install-command" tabindex="0" role="region" aria-label="Go install command">go get ard.abcubed3.dev@v0.1.0</code><button class="copy-button" type="button" aria-label="Copy install command" data-copy><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M12 7V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7" stroke="currentColor" stroke-width="1.4"/></svg><span class="copy-label">Copy</span></button><span class="sr-only" id="copy-status" role="status" aria-live="polite"></span></div>
+              <p class="module-description" id="module-description">ARD v1.0 manifest types, RFC 8785 JCS, ES256 did:web verification, crawler, hybrid RRF registry, federation, and enterprise policy.</p>
+              <div class="install-footer"><span><i class="status-dot"></i> Go 1.27+</span><span id="module-detail">ARD v1.0 · Zero dependencies</span></div>
+            </div>
+            <div class="install-links"><a href="https://pkg.go.dev/ard.abcubed3.dev" target="_blank" rel="noreferrer">Package docs <span aria-hidden="true">↗</span></a><a href="https://github.com/abcubed3/ard/tree/main/ard" target="_blank" rel="noreferrer">ARD source <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing section-shell">
+        <div class="closing-grid" aria-hidden="true"></div>
+        <div class="closing-content"><span class="closing-kicker">AGENTIC RESOURCE DISCOVERY / GO</span><h2>Make your agents<br><span>discoverable &amp; verifiable.</span></h2><a class="button button-coral" href="https://github.com/abcubed3/ard/tree/main/ard" target="_blank" rel="noreferrer">Build with ARD <span aria-hidden="true">↗</span></a></div>
+        <div class="closing-orbit" aria-hidden="true">ARD<br>v1.0</div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-shell footer-inner">
+        <a class="brand footer-brand" href="#" aria-label="ARD Go home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ard<span class="brand-slash">/</span>go</span></a>
+        <span class="footer-note">Open specification. Verifiable discovery.</span>
+        <div class="footer-links"><a href="https://github.com/abcubed3/ard/blob/main/ard/README.md" target="_blank" rel="noreferrer">SDK docs</a><a href="https://github.com/abcubed3/ard/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a><a href="https://github.com/abcubed3/ard/blob/main/LICENSE" target="_blank" rel="noreferrer">Apache-2.0</a><a href="https://github.com/abcubed3/ard" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </footer>
+  </body>
+</html>

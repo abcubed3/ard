@@ -1,35 +1,37 @@
-# ard.abcubed3.dev — ARD v1.0 Go SDK
+# ard.abcubed3.dev — ARD v1.0 Go SDK & Workspace
 
-Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discovery (ARD v1.0)** specification.
+Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discovery (ARD v1.0)** specification, organized as a Go workspace (`go.work`).
 
-Companion to [`ucp.abcubed3.dev`](https://ucp.abcubed3.dev) (commerce) and [`ap2.abcubed3.dev`](https://ap2.abcubed3.dev) (payments & verifiable trust).
+## Repository Layout
 
-## Features
-
-- **Core Spec & Canonicalization:** `Manifest`, `Entry`, closed-schema `TrustManifest`, `DIDDocument`, `MCPServerCard`, RFC 8785 JSON Canonicalization Scheme (`Canonicalize`, `ValidateJCS`, `SHA256Digest`).
-- **Identity & Trust (§4.5.1):** Strict Appendix C `urn:air:` URNs (`BuildURN`, `ParseURN`), exact ASCII A-label authority binding (`ContributorMatchesPublisher`), stdlib ES256 JWS sign/verify (`SignTrustManifest`, `VerifyTrustManifest`, `SignES256JWS`, `VerifyES256JWS`), and `did:web` verification (`VerifyEntryTrustWithOptions`).
-- **Conformance (§D.1 / §D.2):** `ValidateManifest` checking JCS, duplicate keys, mutually exclusive `url`/`data`, closed `trustManifests[]`, and representative queries.
-- **Registry Engine (§5.3):** `RegistryService` implementing hybrid lexical + vector RRF search, SemVer 2.0.0 §4.6 version collapsing, JSON-LD `@context` cross-prefix filtering with RFC 9535 Filter Path Profile, faceted `Explore`, and Appendix A EBNF `ListAgents`.
-- **Open-Web Crawler & Preflight (§5.1 / §5.2):** SSRF-safe `Crawler` supporting all 5 discovery mechanisms (`Link` header, HTML `<link>`, dual `/.well-known/*`, `robots.txt` `Agentmap:`, DNS TXT `_catalog._agents`), depth-4 nested sub-catalog traversal with cycle detection, `ETag` 304 conditional fetches, and pluggable `FallbackSynthesizer`, `EntryAttestorConfig`, and `PreflightProbe` hooks.
-- **Federation (§5.4 / §5.5):** Bounded `<= 1500ms` concurrent `HTTPFederationClient` with circuit breaker, sanitized W3C `traceparent` forwarding, outbound loop protection, and §4.6 cross-registry version reconciliation.
-- **Enterprise Private/Hybrid & Watch:** `OrgTaxonomy`, `HybridPolicy`, `EvaluateHybridSearch`, `DiffEntries`, `MatchesIdentifierPattern`, `SignWatchEvent`, and `VerifyWatchHMAC`.
+| Path | Purpose |
+| --- | --- |
+| [`ard/`](./ard/) | Published zero-dependency Go module (`ard.abcubed3.dev`) and CLI (`ard/cmd/ard`) |
+| [`samples/`](./samples/) | Standalone Go ADK sample ([`ard-search`](./samples/ard-search/)) excluded from `go.work` |
+| [`site/ard/`](./site/ard/) | Marketing site, WebMCP tools, and embedded in-browser Go WASM demo (`/demo/`) |
+| [`tools/`](./tools/) | Zero-dependency repository CLI (`version`, `changelog`, `tag`, `check`, `release`) |
+| [`scripts/`](./scripts/) | WASM build, accessibility mirror check, and static deploy change-detection scripts |
 
 ## Install
 
 ```bash
-go get ard.abcubed3.dev
+go get ard.abcubed3.dev@v0.1.0
+go install ard.abcubed3.dev/cmd/ard@v0.1.0
 ```
 
-## CLI
+## Common Tasks
 
 ```bash
-go install ard.abcubed3.dev/cmd/ard@latest
-
-ard validate manifest.json
-ard preflight example.com
-ard crawl example.com
-ard search --registry https://registry.buyrail.ai/v1/search "organic coffee"
+task test              # Run race tests across ./ard and ./tools
+task sample:ard        # Run ARD Search Studio sample (http://127.0.0.1:8091)
+task site:wasm         # Build site/ard/demo/ard-search.wasm and sync demo assets
+task check:samples     # Run sample race tests, lint, and web security tests
+task check:standalone  # Verify GOWORK=off isolation, LICENSE, and module invariants
+task check:gorelease   # Check API compatibility with gorelease
+task check:fuzz        # Run discovered Go fuzz targets
 ```
+
+See [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
 
 ## License
 

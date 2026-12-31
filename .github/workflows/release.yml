@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Target semver tag to release (optional; auto-inferred from Conventional Commits / CHANGELOG.md)"
+        required: false
+        type: string
+      mode:
+        description: "Release execution mode"
+        required: true
+        type: choice
+        default: direct
+        options:
+          - direct
+          - pr-gated
+          - prepare-pr
+      resume:
+        description: "Continue if remote tag already exists"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Shared CI Verification Gate
+    if: ${{ inputs.mode != 'prepare-pr' }}
+    uses: ./.github/workflows/verify.yml
+
+  prepare-pr:
+    name: Prepare Release PR
+    if: ${{ inputs.mode == 'prepare-pr' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: |
+            go.work
+            **/go.sum
+
+      - name: Resolve release version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ver="${INPUT_VERSION:-}"
+          if [ -z "$ver" ]; then
+            ver="$(go run ./tools/cmd/repo version next --bump auto)"
+          fi
+          if ! printf '%s\n' "$ver" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "ERROR: invalid release version '$ver' (expected semver like v0.1.0)" >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${ver}" >> "$GITHUB_ENV"
+
+      - name: Configure git commit identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Prepare release branch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="release/${RELEASE_VERSION}"
+          go run ./tools/cmd/repo release prepare-pr --auto --branch "$branch" --push-branch "$RELEASE_VERSION"
+
+          if gh pr list --state open --base main --head "$branch" --json number --jq '.[0].number' | grep -Eq '^[0-9]+$'; then
+            echo "Release preparation PR already open for ${branch}."
+          else
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "chore(release): prepare ${RELEASE_VERSION}" \
+              --body "Prepares release metadata, READMEs, SECURITY.md, site/ard, and \`samples/go.mod\` for \`ard.abcubed3.dev\` \`${RELEASE_VERSION}\`."
+          fi
+
+  release:
+    name: Publish Release Tags & GitHub Release
+    needs: [verify]
+    if: ${{ inputs.mode != 'prepare-pr' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: |
+            go.work
+            **/go.sum
+
+      - name: Configure git commit identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run release pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+          RESUME: ${{ inputs.resume }}
+        run: |
+          set -euo pipefail
+          flags=(--auto --skip-preflight --github-release)
+          if [ "$MODE" = "pr-gated" ]; then
+            flags+=(--pr-mode)
+          fi
+          if [ "$RESUME" = "true" ]; then
+            flags+=(--resume)
+          fi
+          if [ -n "${INPUT_VERSION:-}" ]; then
+            flags+=("$INPUT_VERSION")
+          fi
+          go run ./tools/cmd/repo release publish "${flags[@]}"
