@@ -65,11 +65,12 @@ jobs:
               govulncheck ./...
             )
           done
-          echo "=== Linting ./samples (GOWORK=off) ==="
+          echo "=== Linting and scanning ./samples (GOWORK=off) ==="
           (
             cd "$ROOT_DIR/samples"
             GOWORK=off golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
             GOWORK=off golangci-lint run -c "$ROOT_DIR/.golangci.yml" ./...
+            GOWORK=off govulncheck ./...
           )
 
       - name: Check changelog, standalone invariants, and demo sync
