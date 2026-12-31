@@ -42,7 +42,7 @@ func (t OrgTaxonomy) ContextDocument() map[string]any {
 
 // HybridRule configures a single ordered source evaluation rule inside a HybridPolicy.
 type HybridRule struct {
-	Source                   string         `json:"source"` // "private" | "public" | "peer"
+	Source                   string         `json:"source"`         // "private" | "public" | "peer"
 	Mode                     string         `json:"mode,omitempty"` // "auto" | "referrals"
 	PeerURL                  string         `json:"peerUrl,omitempty"`
 	RequiredAttestations     []string       `json:"requiredAttestations,omitempty"`

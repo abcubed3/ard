@@ -92,6 +92,23 @@ jobs:
           working-directory: samples
           args: -c ../.golangci.yml ./...
 
+      - name: Check Go formatting
+        run: |
+          set -euo pipefail
+          ROOT_DIR="$PWD"
+          for mod in ./ard ./tools; do
+            echo "=== Checking formatting for $mod ==="
+            (
+              cd "$ROOT_DIR/$mod"
+              golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
+            )
+          done
+          echo "=== Checking formatting for ./samples (GOWORK=off) ==="
+          (
+            cd "$ROOT_DIR/samples"
+            GOWORK=off golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
+          )
+
       - name: Vulnerability-check workspace modules
         run: |
           set -euo pipefail

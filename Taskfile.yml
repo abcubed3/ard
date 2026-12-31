@@ -50,6 +50,20 @@ tasks:
 
   # --- Verification & Quality Checks ---
 
+  fmt:
+    desc: Format Go source files across ./ard, ./tools, and standalone ./samples
+    cmds:
+      - (cd ard && golangci-lint fmt -c ../.golangci.yml ./...)
+      - (cd tools && golangci-lint fmt -c ../.golangci.yml ./...)
+      - (cd samples && GOWORK=off golangci-lint fmt -c ../.golangci.yml ./...)
+
+  check:fmt:
+    desc: Check Go formatting across ./ard, ./tools, and standalone ./samples
+    cmds:
+      - (cd ard && golangci-lint fmt --diff -c ../.golangci.yml ./...)
+      - (cd tools && golangci-lint fmt --diff -c ../.golangci.yml ./...)
+      - (cd samples && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./...)
+
   check:changelog:
     desc: Validate CHANGELOG.md structure, ISO dates, target version coverage, and docs links
     cmds:
@@ -97,11 +111,12 @@ tasks:
       - go run ./tools/cmd/repo tag add --mod "{{.MOD}}"{{if .REV}} --rev "{{.REV}}"{{end}}{{if eq .PUSH "true"}} --push{{end}}{{if eq .AUTO "true"}} --auto{{end}} {{.VERSION}}
 
   release:verify:
-    desc: Run full pre-release verification (tests, lint, standalone, gorelease, samples, fuzz)
+    desc: Run full pre-release verification (tests, fmt, lint, standalone, gorelease, samples, fuzz)
     vars:
       FUZZTIME: '{{.FUZZTIME | default "15s"}}'
     cmds:
       - go test -race ./ard/... ./tools/...
+      - task: check:fmt
       - (cd ard && golangci-lint run -c ../.golangci.yml ./...)
       - (cd tools && golangci-lint run -c ../.golangci.yml ./...)
       - task: check:standalone
@@ -188,9 +203,9 @@ tasks:
       - (cd samples && GOWORK=off go run ./ard-search)
 
   check:samples:
-    desc: Run race tests, golangci-lint, and web security tests across standalone samples/
+    desc: Run race tests, golangci-lint fmt/run, and web security tests across standalone samples/
     cmds:
-      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
+      - (cd samples && GOWORK=off go test -race ./... && GOWORK=off golangci-lint fmt --diff -c ../.golangci.yml ./... && GOWORK=off golangci-lint run -c ../.golangci.yml ./...)
       - node --test samples/web_security_test.mjs
 
   site:wasm:
