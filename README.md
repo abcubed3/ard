@@ -10,7 +10,7 @@ Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discover
 | [`samples/`](./samples/) | Standalone Go ADK sample ([`ard-search`](./samples/ard-search/)) excluded from `go.work` |
 | [`site/ard/`](./site/ard/) | Marketing site, WebMCP tools, and embedded in-browser Go WASM demo (`/demo/`) |
 | [`tools/`](./tools/) | Zero-dependency repository CLI (`version`, `changelog`, `tag`, `check`, `release`) |
-| [`scripts/`](./scripts/) | WASM build, accessibility mirror check, and static deploy change-detection scripts |
+| [`scripts/`](./scripts/) | WASM build and demo accessibility stylesheet sync scripts |
 
 ## Install
 
