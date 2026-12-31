@@ -36,9 +36,20 @@ func mainExit() int {
 	return code
 }
 
+func splitSubcommand(args []string) (sub string, rest []string, help bool) {
+	if len(args) == 0 {
+		return "", nil, true
+	}
+	sub = args[0] //nolint:gosec // guarded by len(args) == 0
+	if isHelp(sub) {
+		return "", nil, true
+	}
+	return sub, args[1:], false //nolint:gosec // guarded by len(args) == 0
+}
+
 func run(ctx context.Context, args []string) (int, error) {
-	group, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(group) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		printRootUsage()
 		return 0, nil
 	}
@@ -48,7 +59,7 @@ func run(ctx context.Context, args []string) (int, error) {
 		return 1, err
 	}
 
-	switch group {
+	switch sub {
 	case "version":
 		return runVersion(ctx, root, rest)
 	case "changelog":
@@ -61,7 +72,7 @@ func run(ctx context.Context, args []string) (int, error) {
 		return runRelease(ctx, root, rest)
 	default:
 		printRootUsage()
-		return 2, fmt.Errorf("unknown command %q", group)
+		return 2, fmt.Errorf("unknown command %q", sub)
 	}
 }
 
@@ -79,8 +90,8 @@ Run "<group> --help" for group commands and flags.`)
 }
 
 func runVersion(ctx context.Context, root string, args []string) (int, error) {
-	sub, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(sub) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		fmt.Println("Usage: repo version <show|next|sync> [flags] [v0.x.y]")
 		return 0, nil
 	}
@@ -120,8 +131,8 @@ func runVersion(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runChangelog(ctx context.Context, root string, args []string) (int, error) {
-	sub, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(sub) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		fmt.Println("Usage: repo changelog add [--bump auto|patch|minor|major] [--auto] [--from <ref>] [--dry-run] [v0.x.y]")
 		return 0, nil
 	}
@@ -156,8 +167,8 @@ func runChangelog(ctx context.Context, root string, args []string) (int, error) 
 }
 
 func runTag(ctx context.Context, root string, args []string) (int, error) {
-	sub, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(sub) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		fmt.Println("Usage: repo tag <list|add> [flags] [v0.x.y]")
 		return 0, nil
 	}
@@ -180,8 +191,8 @@ func runTag(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runCheck(ctx context.Context, root string, args []string) (int, error) {
-	sub, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(sub) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		fmt.Println("Usage: repo check <changelog|standalone|gorelease|fuzz> [flags]")
 		return 0, nil
 	}
@@ -242,8 +253,8 @@ func runCheck(ctx context.Context, root string, args []string) (int, error) {
 }
 
 func runRelease(ctx context.Context, root string, args []string) (int, error) {
-	sub, rest, ok := splitSubcommand(args)
-	if !ok || isHelp(sub) {
+	sub, rest, help := splitSubcommand(args)
+	if help {
 		fmt.Println("Usage: repo release <prepare|preflight|prepare-pr|publish|smoke|notes|github-release> [flags] [v0.x.y]")
 		return 0, nil
 	}
@@ -351,11 +362,4 @@ func isBoolFlagName(flagArg string) bool {
 
 func isHelp(s string) bool {
 	return s == "-h" || s == "--help" || s == "help"
-}
-
-func splitSubcommand(args []string) (sub string, rest []string, ok bool) {
-	if len(args) == 0 {
-		return "", nil, false
-	}
-	return args[0], args[1:], true
 }
