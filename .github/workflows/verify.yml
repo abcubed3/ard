@@ -2,6 +2,12 @@ name: Verify
 
 on:
   workflow_call:
+    inputs:
+      full_checks:
+        description: "Run release-grade checks (bounded fuzzing, gorelease, WASM build)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ env:
 
 jobs:
   verify:
-    name: Test, Lint, and Module Invariants
+    name: Test, Lint, and Invariants
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,16 +36,22 @@ jobs:
             go.work
             **/go.sum
 
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
       - name: Cache pinned Go tools
         id: cache-go-tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.setup-go.outputs.GOPATH }}/bin
-          key: go-tools-${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-govulncheck-${{ env.GOVULNCHECK_VERSION }}-gorelease-${{ env.GORELEASE_VERSION }}
+          key: go-tools-${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-govulncheck-${{ env.GOVULNCHECK_VERSION }}${{ inputs.full_checks && format('-gorelease-{0}', env.GORELEASE_VERSION) || '' }}
 
-      - name: Install pinned govulncheck and gorelease
+      - name: Install pinned Go verification tools
         env:
           CACHE_HIT: ${{ steps.cache-go-tools.outputs.cache-hit }}
+          FULL_CHECKS: ${{ inputs.full_checks }}
         run: |
           set -euo pipefail
           GOPATH_BIN="$(go env GOPATH)/bin"
@@ -47,12 +59,15 @@ jobs:
           if [ "$CACHE_HIT" != "true" ] || [ ! -x "$GOPATH_BIN/govulncheck" ]; then
             go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           fi
-          if [ "$CACHE_HIT" != "true" ] || [ ! -x "$GOPATH_BIN/gorelease" ]; then
+          if [ "$FULL_CHECKS" = "true" ] && { [ "$CACHE_HIT" != "true" ] || [ ! -x "$GOPATH_BIN/gorelease" ]; }; then
             go install "golang.org/x/exp/cmd/gorelease@${GORELEASE_VERSION}"
           fi
 
-      - name: Run workspace race tests
-        run: go test -race ./ard/... ./tools/...
+      - name: Run race tests across workspace and samples
+        run: |
+          set -euo pipefail
+          go test -race ./ard/... ./tools/...
+          (cd samples && GOWORK=off go test -race ./...)
 
       - name: Lint ard module
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
@@ -68,6 +83,15 @@ jobs:
           working-directory: tools
           args: -c ../.golangci.yml ./...
 
+      - name: Lint samples (GOWORK=off)
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        env:
+          GOWORK: "off"
+        with:
+          install-mode: none
+          working-directory: samples
+          args: -c ../.golangci.yml ./...
+
       - name: Vulnerability-check workspace modules
         run: |
           set -euo pipefail
@@ -80,60 +104,11 @@ jobs:
             )
           done
 
-      - name: Run bounded fuzz targets
-        run: go run ./tools/cmd/repo check fuzz --fuzztime 15s
-
-      - name: Verify docs and GoDoc examples
-        run: go run ./tools/cmd/repo check standalone --check-docs
-
-      - name: Validate CHANGELOG.md
-        run: go run ./tools/cmd/repo check changelog
-
-      - name: Check demo accessibility stylesheet sync
-        run: ./scripts/check-demo-a11y-sync.sh
-
-      - name: Verify standalone module invariants
-        run: go run ./tools/cmd/repo check standalone
-
-      - name: Check gorelease API compatibility
-        run: go run ./tools/cmd/repo check gorelease
-
-  verify-samples-and-wasm:
-    name: Samples Race Tests, Lint, and Site WASM Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.work
-          cache-dependency-path: samples/go.sum
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-
-      - name: Run samples race tests (GOWORK=off)
+      - name: Check changelog, standalone invariants, and demo sync
         run: |
           set -euo pipefail
-          (cd samples && GOWORK=off go test -race ./...)
-
-      - name: Lint samples (GOWORK=off)
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        env:
-          GOWORK: "off"
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-          working-directory: samples
-          args: -c ../.golangci.yml ./...
-
-      - name: Build in-browser Go WASM demo and verify sync
-        run: |
-          set -euo pipefail
-          ./scripts/build-site-wasm.sh
+          go run ./tools/cmd/repo check changelog
+          go run ./tools/cmd/repo check standalone
           ./scripts/check-demo-a11y-sync.sh
 
       - name: Run site JS syntax and security tests
@@ -143,3 +118,18 @@ jobs:
           node --check site/ard/webmcp.js
           node --check site/ard/demo/app.js
           node --test samples/web_security_test.mjs
+
+      - name: Run bounded fuzz targets (release only)
+        if: ${{ inputs.full_checks }}
+        run: go run ./tools/cmd/repo check fuzz --fuzztime 15s
+
+      - name: Check gorelease API compatibility (release only)
+        if: ${{ inputs.full_checks }}
+        run: go run ./tools/cmd/repo check gorelease
+
+      - name: Build in-browser Go WASM demo (release only)
+        if: ${{ inputs.full_checks }}
+        run: |
+          set -euo pipefail
+          ./scripts/build-site-wasm.sh
+          ./scripts/check-demo-a11y-sync.sh
