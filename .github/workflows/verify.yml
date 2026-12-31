@@ -109,7 +109,7 @@ jobs:
             GOWORK=off golangci-lint fmt --diff -c "$ROOT_DIR/.golangci.yml" ./...
           )
 
-      - name: Vulnerability-check workspace modules
+      - name: Vulnerability-check workspace modules and samples
         run: |
           set -euo pipefail
           ROOT_DIR="$PWD"
@@ -120,6 +120,11 @@ jobs:
               govulncheck ./...
             )
           done
+          echo "=== Scanning ./samples (GOWORK=off) ==="
+          (
+            cd "$ROOT_DIR/samples"
+            GOWORK=off govulncheck ./...
+          )
 
       - name: Check changelog, standalone invariants, and demo sync
         run: |
