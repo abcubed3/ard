@@ -10,7 +10,7 @@ This repository hosts the zero-dependency Go 1.27 SDK and CLI for **Agentic Reso
 | `tools/` | Repository automation CLI (`version`, `changelog`, `tag`, `check`, `release`) | Included in `go.work`; **must remain zero-dependency** |
 | `samples/` | Standalone Go ADK sample (`ard-search`) and web security tests | Excluded from `go.work`; always run with `GOWORK=off` |
 | `site/ard/` | Static marketing site, WebMCP tools, and in-browser Go WASM demo (`/demo/`) | Synced demo assets checked by `./scripts/check-demo-a11y-sync.sh` |
-| `scripts/` | WASM build (`build-site-wasm.sh`), demo asset sync check (`check-demo-a11y-sync.sh`), and deploy helpers | Bash scripts with `set -euo pipefail` |
+| `scripts/` | WASM build (`build-site-wasm.sh`) and demo asset sync check (`check-demo-a11y-sync.sh`) | Bash scripts with `set -euo pipefail` |
 | `.githooks/` | Repository-managed Git hooks (`pre-commit`) | Zero external hook-manager dependencies |
 
 ## One-Time Local Setup
