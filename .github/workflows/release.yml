@@ -40,6 +40,7 @@ jobs:
     if: ${{ inputs.mode == 'prepare-pr' }}
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -93,6 +94,8 @@ jobs:
               --title "chore(release): prepare ${RELEASE_VERSION}" \
               --body "Prepares release metadata, READMEs, SECURITY.md, site/ard, and \`samples/go.mod\` for \`ard.abcubed3.dev\` \`${RELEASE_VERSION}\`."
           fi
+
+          gh workflow run ci.yml --ref "$branch"
 
   release:
     name: Publish Release Tags & GitHub Release
