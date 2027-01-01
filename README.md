@@ -1,16 +1,6 @@
-# ard.abcubed3.dev — ARD v1.0 Go SDK & Workspace
+# ARD v1.0 Go SDK
 
-Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discovery (ARD v1.0)** specification, organized as a Go workspace (`go.work`).
-
-## Repository Layout
-
-| Path | Purpose |
-| --- | --- |
-| [`ard/`](./ard/) | Published zero-dependency Go module (`ard.abcubed3.dev`) and CLI (`ard/cmd/ard`) |
-| [`samples/`](./samples/) | Standalone Go ADK sample ([`ard-search`](./samples/ard-search/)) excluded from `go.work` |
-| [`site/ard/`](./site/ard/) | Marketing site, WebMCP tools, and embedded in-browser Go WASM demo (`/demo/`) |
-| [`tools/`](./tools/) | Zero-dependency repository CLI (`version`, `changelog`, `tag`, `check`, `release`) |
-| [`scripts/`](./scripts/) | WASM build and demo accessibility stylesheet sync scripts |
+Zero-dependency Go 1.27 SDK and CLI implementing the **Agentic Resource Discovery (ARD v1.0)** specification.
 
 ## Install
 
@@ -20,16 +10,6 @@ go install ard.abcubed3.dev/cmd/ard@v0.2.0
 ```
 
 Prebuilt cross-platform `ard` CLI archives (`linux`, `darwin`, `windows` for `amd64`/`arm64`) and `checksums.txt` are also published on [GitHub Releases](https://github.com/abcubed3/ard/releases).
-
-### Verifying Release Artifacts
-
-Download the target archive and `checksums.txt` from a GitHub Release, then verify both the SHA-256 checksum and the GitHub Actions SLSA build provenance attestation:
-
-```bash
-sha256sum --ignore-missing -c checksums.txt
-gh attestation verify ard_<version>_<os>_<arch>.tar.gz --repo abcubed3/ard
-gh attestation verify checksums.txt --repo abcubed3/ard
-```
 
 ## Try the CLI on Live ARD Endpoints
 
@@ -107,7 +87,6 @@ func main() {
 | [`ard/README.md`](./ard/README.md) | Go SDK package map, CLI usage, and live endpoint guide |
 | [`samples/README.md`](./samples/README.md) | Standalone Go ADK sample workspace and shared flags |
 | [`samples/ard-search/README.md`](./samples/ard-search/README.md) | ARD Search Studio features, Manifest Lab, and local run instructions |
-| [`site/ard/README.md`](./site/ard/README.md) | Static site, dogfooded catalogs, WASM demo, and WebMCP tools |
 | [`AGENTS.md`](./AGENTS.md) | Contributor setup, hooks, CI-pinned tools, and verification workflow |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Release history and Keep a Changelog notes |
 | [`SECURITY.md`](./SECURITY.md) | Security boundaries, SSRF protections, and reporting |
@@ -127,17 +106,6 @@ task check:standalone  # Verify GOWORK=off isolation, LICENSE, and module invari
 task check:gorelease   # Check API compatibility with gorelease
 task check:fuzz        # Run discovered Go fuzz targets
 ```
-
-### Local Release Snapshot Testing
-
-Validate `.goreleaser.yaml` and build local cross-platform archives plus `checksums.txt` into `dist/` without publishing:
-
-```bash
-goreleaser check
-goreleaser release --snapshot --clean
-```
-
-See [AGENTS.md](./AGENTS.md) for local hook setup, CI-pinned tool versions, and verification workflows, [ard/README.md](./ard/README.md) for the SDK package map, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [SECURITY.md](./SECURITY.md) for security boundaries and reporting.
 
 ## License
 
